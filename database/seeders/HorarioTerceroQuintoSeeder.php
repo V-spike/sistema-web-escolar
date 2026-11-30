@@ -64,10 +64,15 @@ class HorarioTerceroQuintoSeeder extends Seeder
         }
     }
 
-    /** Intenta cada espacio del día con cada docente que tiene la materia; el de menos carga primero */
+    /**
+     * Intenta cada espacio del día con cada docente que tiene la materia.
+     * Primero los que tienen cuenta para entrar (el docente de prueba, D-001, así tiene grupos que calificar);
+     * después, el de menos carga.
+     */
     private function poner(Semestre $semestre, Grupo $grupo, Materia $materia, int $dia): bool
     {
-        $docentes = $materia->docentes()->where('activo', true)->withCount('clases')->orderBy('clases_count')->get();
+        $docentes = $materia->docentes()->where('activo', true)->withCount('clases')
+            ->orderByRaw('user_id is null')->orderBy('clases_count')->get();
 
         foreach (self::ESPACIOS as $inicio) {
             foreach ($docentes as $docente) {

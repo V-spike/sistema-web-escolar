@@ -60,8 +60,6 @@ Route::middleware(['auth', 'sin-cache', 'rol:superusuario'])->prefix('panel')->g
 // ---------- Calificaciones: docentes (sus grupos) y administración (todos) ----------
 Route::middleware(['auth', 'sin-cache', 'rol:docente,administrador,superusuario'])->prefix('panel')->group(function () {
     Route::get('calificaciones', [CalificacionController::class, 'index'])->name('calificaciones.index');
-    Route::get('conducta/{grupo}', [CalificacionController::class, 'conducta'])->name('calificaciones.conducta');
-    Route::put('conducta/{grupo}', [CalificacionController::class, 'guardarConducta'])->name('calificaciones.conducta.guardar');
     Route::get('calificaciones/{grupo}/{materia}', [CalificacionController::class, 'capturar'])->name('calificaciones.capturar');
     Route::put('calificaciones/{grupo}/{materia}', [CalificacionController::class, 'guardar'])->name('calificaciones.guardar');
 });
@@ -78,6 +76,10 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     Route::get('informes/{grupo}', [CalificacionController::class, 'informe'])->name('calificaciones.informe');
     Route::get('boletas/grupo/{grupo}', [BoletaController::class, 'grupo'])->name('boletas.grupo');
     Route::get('boletas/alumno/{alumno}', [BoletaController::class, 'alumno'])->name('boletas.alumno');
+
+    // Conducta del semestre (sale en la boleta)
+    Route::get('conducta/{grupo}', [CalificacionController::class, 'conducta'])->name('calificaciones.conducta');
+    Route::put('conducta/{grupo}', [CalificacionController::class, 'guardarConducta'])->name('calificaciones.conducta.guardar');
 
     // Horario: acomodar clases sin empalmes
     Route::get('horarios', [HorarioController::class, 'index'])->name('horarios.index');

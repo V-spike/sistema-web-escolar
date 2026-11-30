@@ -237,7 +237,7 @@ class CalificacionTest extends TestCase
         $this->actingAs($this->docenteConClase())->get("/panel/conducta/{$this->grupoA->id}")->assertForbidden();
     }
 
-    public function test_el_tutor_captura_la_conducta_de_su_grupo(): void
+    public function test_el_tutor_ya_no_captura_conducta(): void
     {
         $usuario = $this->docenteConClase();
         Clase::create([
@@ -246,8 +246,9 @@ class CalificacionTest extends TestCase
             'aula_id' => null, 'dia' => 2, 'hora_inicio' => '15:00', 'hora_fin' => '15:50',
         ]);
 
-        $this->actingAs($usuario)->get('/panel/calificaciones')->assertSee('Conducta');
-        $this->get("/panel/conducta/{$this->grupoA->id}")->assertOk();
+        // Aunque dé Tutoría en el grupo, la conducta solo la captura la administración
+        $this->actingAs($usuario)->get('/panel/calificaciones')->assertDontSee('Conducta');
+        $this->get("/panel/conducta/{$this->grupoA->id}")->assertForbidden();
     }
 
     public function test_letra_de_una_calificacion(): void

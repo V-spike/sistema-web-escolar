@@ -33,7 +33,7 @@ Todos usan la contraseña `Escolar2026`.
 |---|---|---|
 | superusuario@escolar.test | Superusuario | Todo, más el alta de administradores |
 | administrador@escolar.test | Administrador | Catálogos, horario, calificaciones y boletas |
-| docente@escolar.test | Docente | Su horario y la captura de calificaciones (ligado al docente D-001) |
+| docente@escolar.test | Docente | Su horario y la captura de calificaciones (es D-001: da Humanidades en 3.º y 5.º) |
 | alumno@escolar.test | Alumno | Su horario y su boleta (1.º A) |
 | alumno.a01@escolar.test … alumno.f15@escolar.test (1.º), alumno.3a01@… y alumno.5a01@… (3.º y 5.º) | Alumno | 15 alumnos inventados por grupo, con calificaciones de ejemplo |
 | baja@escolar.test | Alumno dado de baja | No puede entrar |
@@ -80,7 +80,7 @@ _to_delete/           Archivos que ya no se usan, con su registro
 
 - **Superusuario**: todo lo del administrador y además da de alta administradores.
 - **Administrador**: catálogos, horario, docentes (con su cuenta para entrar), grupos, alumnos, calificaciones, conducta, informes por grupo (imprimir o descargar para Excel) y boletas.
-- **Docente**: ve su horario, captura por parcial las calificaciones, faltas y clases impartidas de los grupos donde da clase y la conducta si es tutor del grupo. Solo ve sus materias: las boletas las imprime la administración.
+- **Docente**: ve su horario, captura por parcial las calificaciones, faltas y clases impartidas de los grupos donde da clase. Solo ve sus materias: la conducta, el informe y las boletas los maneja la administración.
 - **Alumno**: ve su horario y "Mis calificaciones" (cada materia con sus parciales, la final y sus faltas).
 
 Nada se borra de los catálogos: se da de baja y se puede reactivar. El sistema no deja dar de baja algo que todavía tiene clases en el horario.
