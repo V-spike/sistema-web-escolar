@@ -22,26 +22,23 @@ class CalificacionController extends Controller
     {
         $semestre = Semestre::activo();
         $porGrupo = $semestre ? $this->asignaciones($semestre)->groupBy(fn ($a) => $a['grupo']->id) : collect();
-        $tutorDe = $semestre ? $this->gruposDondeEsTutor($semestre) : [];
 
-        // Un panel por grupo: donde califica materias y donde es tutor (para capturar la conducta)
-        $grupos = Grupo::whereIn('id', $porGrupo->keys()->merge($tutorDe)->unique())
-            ->orderBy('grado')->orderBy('letra')->get();
+        // Un panel por grupo donde quien entró califica materias
+        $grupos = Grupo::whereIn('id', $porGrupo->keys())->orderBy('grado')->orderBy('letra')->get();
 
         return view('calificaciones.index', [
             'semestre' => $semestre,
             'grupos' => $grupos,
             'porGrupo' => $porGrupo,
-            'tutorDe' => $tutorDe,
             'esAdmin' => $this->esAdmin(),
         ]);
     }
 
-    /** Conducta del semestre: la captura el tutor del grupo o la administración */
+    /** Conducta del semestre: solo la captura la administración (la ruta lo protege con rol:) */
     public function conducta(Grupo $grupo)
     {
         $semestre = Semestre::activo();
-        abort_unless($semestre && $grupo->semestre_id === $semestre->id && $this->puedeConducta($grupo, $semestre), 403);
+        abort_unless($semestre && $grupo->semestre_id === $semestre->id, 404);
 
         return view('calificaciones.conducta', [
             'grupo' => $grupo,
@@ -54,7 +51,7 @@ class CalificacionController extends Controller
     public function guardarConducta(Request $request, Grupo $grupo)
     {
         $semestre = Semestre::activo();
-        abort_unless($semestre && $grupo->semestre_id === $semestre->id && $this->puedeConducta($grupo, $semestre), 403);
+        abort_unless($semestre && $grupo->semestre_id === $semestre->id, 404);
 
         $request->validate(['conducta.*' => ['nullable', 'in:' . implode(',', array_keys(Conducta::VALORES))]]);
         $elegidas = $request->input('conducta', []);
@@ -265,24 +262,6 @@ class CalificacionController extends Controller
 
         return $docente && Clase::where('semestre_id', $semestre->id)->where('docente_id', $docente->id)
             ->where('grupo_id', $grupo->id)->where('materia_id', $materia->id)->exists();
-    }
-
-    /** Ids de los grupos donde quien entró da Tutoría este semestre */
-    private function gruposDondeEsTutor(Semestre $semestre): array
-    {
-        $docente = auth()->user()->docente;
-        if (! $docente) {
-            return [];
-        }
-
-        return Clase::where('semestre_id', $semestre->id)->where('docente_id', $docente->id)
-            ->whereHas('materia', fn ($q) => $q->where('tipo', 'tutoria'))
-            ->distinct()->pluck('grupo_id')->all();
-    }
-
-    private function puedeConducta(Grupo $grupo, Semestre $semestre): bool
-    {
-        return $this->esAdmin() || in_array($grupo->id, $this->gruposDondeEsTutor($semestre));
     }
 
     private function materiasDelGrado(int $grado)

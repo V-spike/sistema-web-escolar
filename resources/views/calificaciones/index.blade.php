@@ -33,22 +33,19 @@
         <div class="panel__titulo">
             <h2>{{ $grupo->nombre }} <span class="tenue" style="font-weight:400">· {{ $grupo->alumnos()->where('activo', true)->count() }} alumnos</span></h2>
             <div class="barra-catalogo__acciones">
+                {{-- Informe, conducta y boletas: solo la administración --}}
                 @if ($esAdmin)
                     @foreach ($parciales as $p)
                         <a href="{{ route('calificaciones.informe', [$grupo, 'parcial' => $p]) }}" class="btn btn--secundario btn--chico btn--enlace">Informe {{ $p }}P</a>
                     @endforeach
-                @endif
-                @if ($esAdmin || in_array($grupo->id, $tutorDe))
                     <a href="{{ route('calificaciones.conducta', $grupo) }}" class="btn btn--secundario btn--chico btn--enlace">Conducta</a>
-                @endif
-                @if ($esAdmin)
                     <a href="{{ route('boletas.grupo', $grupo) }}" class="btn btn--primario btn--chico btn--enlace">Boletas para imprimir</a>
                 @endif
             </div>
         </div>
 
         @if ($asignaciones->isEmpty())
-            <p class="tenue" style="margin:0">Eres tutor de este grupo: aquí capturas su conducta del semestre.</p>
+            <p class="tenue" style="margin:0">Este grupo no tiene materias para calificar.</p>
         @else
         <div class="tabla-contenedor">
             <table class="tabla-catalogo">
