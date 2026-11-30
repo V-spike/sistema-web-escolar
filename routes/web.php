@@ -64,10 +64,6 @@ Route::middleware(['auth', 'sin-cache', 'rol:docente,administrador,superusuario'
     Route::put('conducta/{grupo}', [CalificacionController::class, 'guardarConducta'])->name('calificaciones.conducta.guardar');
     Route::get('calificaciones/{grupo}/{materia}', [CalificacionController::class, 'capturar'])->name('calificaciones.capturar');
     Route::put('calificaciones/{grupo}/{materia}', [CalificacionController::class, 'guardar'])->name('calificaciones.guardar');
-
-    // Boletas para imprimir (el docente solo las de sus grupos; lo revisa BoletaController)
-    Route::get('boletas/grupo/{grupo}', [BoletaController::class, 'grupo'])->name('boletas.grupo');
-    Route::get('boletas/alumno/{alumno}', [BoletaController::class, 'alumno'])->name('boletas.alumno');
 });
 
 // ---------- El alumno ve sus calificaciones ----------
@@ -77,8 +73,11 @@ Route::middleware(['auth', 'sin-cache', 'rol:alumno'])->prefix('panel')->group(f
 
 // ---------- Administrador y superusuario ----------
 Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->prefix('panel')->group(function () {
-    // Informe de calificaciones del grupo
+    // Informe de calificaciones del grupo y boletas para imprimir: solo administración,
+    // porque traen las calificaciones de TODAS las materias (el docente solo ve las suyas)
     Route::get('informes/{grupo}', [CalificacionController::class, 'informe'])->name('calificaciones.informe');
+    Route::get('boletas/grupo/{grupo}', [BoletaController::class, 'grupo'])->name('boletas.grupo');
+    Route::get('boletas/alumno/{alumno}', [BoletaController::class, 'alumno'])->name('boletas.alumno');
 
     // Horario: acomodar clases sin empalmes
     Route::get('horarios', [HorarioController::class, 'index'])->name('horarios.index');

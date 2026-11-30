@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Calificaciones\Boleta;
-use App\Models\Clase;
 use App\Models\Grupo;
 use App\Models\Semestre;
 use App\Models\User;
@@ -11,7 +10,8 @@ use App\Models\User;
 /**
  * Calificaciones del alumno y boletas para imprimir.
  * - El alumno ve sus calificaciones por materia y parcial (una tabla sencilla, no la boleta).
- * - El docente imprime las boletas de los grupos donde da clase; la administración, las de cualquiera.
+ * - Solo la administración (administrador y superusuario) imprime boletas: traen las
+ *   calificaciones de todas las materias. Lo protege la ruta con 'rol:administrador,superusuario'.
  * La boleta usa la estructura del formato oficial y se exporta con "Imprimir / Guardar PDF".
  */
 class BoletaController extends Controller
@@ -33,7 +33,7 @@ class BoletaController extends Controller
     {
         abort_unless($alumno->rol === 'alumno' && $alumno->grupo, 404);
         $semestre = Semestre::activo();
-        abort_unless($semestre && $this->puedeVerGrupo($alumno->grupo, $semestre), 403);
+        abort_unless($semestre, 404);
 
         return view('boletas.index', [
             'titulo' => "Boleta de {$alumno->name}",
@@ -47,7 +47,6 @@ class BoletaController extends Controller
     {
         $semestre = Semestre::activo();
         abort_unless($semestre && $grupo->semestre_id === $semestre->id, 404);
-        abort_unless($this->puedeVerGrupo($grupo, $semestre), 403);
 
         $boletas = $grupo->alumnos()->where('activo', true)->orderBy('name')->get()
             ->map(fn ($alumno) => new Boleta($alumno, $semestre));
@@ -57,17 +56,5 @@ class BoletaController extends Controller
             'boletas' => $boletas,
             'aviso' => 'Este grupo no tiene alumnos activos.',
         ]);
-    }
-
-    /** La administración ve todos los grupos; el docente, solo donde tiene clases este semestre */
-    private function puedeVerGrupo(Grupo $grupo, Semestre $semestre): bool
-    {
-        $usuario = auth()->user();
-        if (in_array($usuario->rol, ['administrador', 'superusuario'], true)) {
-            return true;
-        }
-
-        return $usuario->docente && Clase::where('semestre_id', $semestre->id)
-            ->where('docente_id', $usuario->docente->id)->where('grupo_id', $grupo->id)->exists();
     }
 }

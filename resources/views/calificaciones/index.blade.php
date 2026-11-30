@@ -41,7 +41,9 @@
                 @if ($esAdmin || in_array($grupo->id, $tutorDe))
                     <a href="{{ route('calificaciones.conducta', $grupo) }}" class="btn btn--secundario btn--chico btn--enlace">Conducta</a>
                 @endif
-                <a href="{{ route('boletas.grupo', $grupo) }}" class="btn btn--primario btn--chico btn--enlace">Boletas para imprimir</a>
+                @if ($esAdmin)
+                    <a href="{{ route('boletas.grupo', $grupo) }}" class="btn btn--primario btn--chico btn--enlace">Boletas para imprimir</a>
+                @endif
             </div>
         </div>
 

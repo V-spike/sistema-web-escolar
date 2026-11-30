@@ -24,7 +24,7 @@
     $secciones = match ($rol) {
         'superusuario' => array_merge_recursive($gestion, ['Personas' => [['Administradores', 'administradores.index', 'administradores.*', 'administradores']]]),
         'administrador' => $gestion,
-        'docente' => ['Mi trabajo' => [['Calificaciones', 'calificaciones.index', ['calificaciones.*', 'boletas.*'], 'calificaciones']]],
+        'docente' => ['Mi trabajo' => [['Calificaciones', 'calificaciones.index', 'calificaciones.*', 'calificaciones']]],
         'alumno' => ['Mi escuela' => [['Mis calificaciones', 'calificaciones.mias', 'calificaciones.mias', 'calificaciones']]],
         default => [],
     };
