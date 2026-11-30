@@ -158,13 +158,19 @@ class CalificacionTest extends TestCase
         $this->get("/panel/boletas/alumno/{$alumno->id}")->assertForbidden();
     }
 
-    public function test_el_docente_imprime_las_boletas_solo_de_sus_grupos(): void
+    public function test_el_docente_no_ve_boletas_ni_calificaciones_de_otras_materias(): void
     {
         $docente = $this->docenteConClase();
+        $alumno = $this->grupoA->alumnos()->first();
 
-        $this->actingAs($docente)->get("/panel/boletas/grupo/{$this->grupoA->id}")->assertOk()
-            ->assertSee('Boleta interna y provisional de calificaciones');
-        $this->get('/panel/boletas/grupo/' . Grupo::where('letra', 'B')->first()->id)->assertForbidden();
+        // La boleta trae todas las materias: el docente no la puede abrir, ni de su propio grupo
+        $this->actingAs($docente)->get("/panel/boletas/grupo/{$this->grupoA->id}")->assertForbidden();
+        $this->get("/panel/boletas/alumno/{$alumno->id}")->assertForbidden();
+        $this->get("/panel/informes/{$this->grupoA->id}")->assertForbidden();
+
+        // En su lista no aparece el botón de boletas, y no entra a la captura de otra materia del grupo
+        $this->get('/panel/calificaciones')->assertOk()->assertDontSee('Boletas para imprimir');
+        $this->get($this->url(null, Materia::where('clave', 'ING1')->first()))->assertForbidden();
     }
 
     public function test_informe_y_boletas_del_grupo_son_solo_de_la_administracion(): void

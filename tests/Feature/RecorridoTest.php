@@ -88,7 +88,7 @@ class RecorridoTest extends TestCase
     {
         $this->actingAs($this->docente);
         foreach (['/panel/docente', '/panel/calificaciones', "/panel/calificaciones/{$this->grupo->id}/{$this->materia->id}",
-                  "/panel/boletas/grupo/{$this->grupo->id}", '/cambiar-contrasena'] as $pagina) {
+                  '/cambiar-contrasena'] as $pagina) {
             $this->get($pagina)->assertOk();
         }
     }
