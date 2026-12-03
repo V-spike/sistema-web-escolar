@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Horarios\Aulas;
+use App\Horarios\GeneradorHorario;
 use App\Horarios\Hora;
 use App\Horarios\RevisorEmpalmes;
 use App\Horarios\Semana;
@@ -16,8 +18,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Acomodar el horario a mano. Cada clase se revisa con RevisorEmpalmes antes de guardarse:
- * si se encima con algo, no se guarda y se explica la causa.
+ * Horario del periodo. Lo normal es GENERARLO (botón "Generar horario"): el sistema pone las materias
+ * del plan, las horas y las aulas de todos los grupos sin empalmes; los docentes se asignan al final.
+ * También se puede mover o agregar una clase a mano. Cada clase se revisa con RevisorEmpalmes antes
+ * de guardarse: si se encima con algo, no se guarda y se explica la causa.
  */
 class HorarioController extends Controller
 {
@@ -63,6 +67,14 @@ class HorarioController extends Controller
             }
         }
 
+        // Resumen para el panel "Generar horario": cuántos grupos hay por grado y cuántos ya tienen horario
+        $conHorario = Clase::where('semestre_id', $semestre->id)->distinct()->pluck('grupo_id');
+        $porGrado = $grupos->groupBy('grado')->map(fn ($g) => [
+            'total' => $g->count(),
+            'con_horario' => $g->whereIn('id', $conHorario)->count(),
+        ]);
+        $sinDocente = Clase::where('semestre_id', $semestre->id)->whereNull('docente_id')->count();
+
         $problemasLista = Clase::with(['grupo', 'materia', 'docente'])->whereIn('id', array_keys($problemas))->get()
             ->map(fn ($c) => ['clase' => $c, 'revision' => $problemas[$c->id]]);
 
@@ -79,7 +91,47 @@ class HorarioController extends Controller
             'carga' => $carga,
             'problemas' => $problemasLista,
             'jornada' => Jornada::actual(),
+            'porGrado' => $porGrado,
+            'sinDocente' => $sinDocente,
         ]);
+    }
+
+    /**
+     * Arma solo el horario de los grados elegidos: materias del plan, horas y aulas, sin empalmes.
+     * Sin "rehacer" solo toca los grupos que todavía no tienen clases (no borra lo que ya se acomodó).
+     */
+    public function generar(Request $request, GeneradorHorario $generador)
+    {
+        $semestre = Semestre::activo();
+        if (! $semestre) {
+            return redirect()->route('horarios.index');
+        }
+
+        $datos = $request->validate([
+            'grados' => ['required', 'array', 'min:1'],
+            'grados.*' => ['integer', 'between:1,6'],
+        ], ['grados.required' => 'Marca al menos un semestre para generar su horario.']);
+
+        $grupos = Grupo::where('semestre_id', $semestre->id)->where('activo', true)
+            ->whereIn('grado', $datos['grados'])->get();
+
+        if ($grupos->isEmpty()) {
+            return back()->withErrors(['grados' => 'No hay grupos activos de esos semestres en el periodo.']);
+        }
+
+        $resultado = $generador->generar($semestre, $grupos, $request->boolean('rehacer'));
+
+        $mensaje = $resultado->grupos
+            ? "Horario generado: {$resultado->grupos} " . ($resultado->grupos === 1 ? 'grupo' : 'grupos') . " con {$resultado->clases} clases, sin empalmes. Ahora asigna los docentes."
+            : 'No se generó nada: todos esos grupos ya tenían horario. Marca "Rehacer" si quieres volver a armarlo.';
+
+        return redirect()->route('horarios.index', ['vista' => 'grupo', 'id' => $grupos->sortBy(['grado', 'letra'])->first()->id])
+            ->with('estado', $mensaje)
+            ->with('generacion', [
+                'saltados' => $resultado->saltados->map->nombre->all(),
+                'faltantes' => $resultado->faltantes,
+                'sin_aula' => $resultado->sinAula,
+            ]);
     }
 
     /**
@@ -163,7 +215,9 @@ class HorarioController extends Controller
     {
         return DB::transaction(function () use ($datos, $clase) {
             Grupo::whereKey($datos['grupo_id'])->lockForUpdate()->first();
-            Docente::whereKey($datos['docente_id'])->lockForUpdate()->first();
+            if (! empty($datos['docente_id'])) {
+                Docente::whereKey($datos['docente_id'])->lockForUpdate()->first();
+            }
             if (! empty($datos['aula_id'])) {
                 Aula::whereKey($datos['aula_id'])->lockForUpdate()->first();
             }
@@ -182,23 +236,34 @@ class HorarioController extends Controller
 
     private function datos(Request $request, ?Clase $clase = null): array
     {
-        return [
+        $datos = [
             'semestre_id' => $clase?->semestre_id ?? Semestre::activo()?->id,
             'grupo_id' => $clase?->grupo_id ?? $request->integer('grupo_id'),
             'materia_id' => $request->integer('materia_id'),
-            'docente_id' => $request->integer('docente_id'),
+            // Vacío = todavía sin docente (se asigna después en "Asignar docentes")
+            'docente_id' => $request->integer('docente_id') ?: null,
             'aula_id' => $request->integer('aula_id') ?: null,
             'dia' => $request->integer('dia'),
             'hora_inicio' => $this->hora($request->input('hora_inicio')),
             'hora_fin' => $this->hora($request->input('hora_fin')),
         ];
+
+        // Aula "automática": el salón del grupo o, si está ocupado a esa hora, uno libre donde quepa
+        $grupo = Grupo::find($datos['grupo_id']);
+        $inicio = Hora::aMinutos($datos['hora_inicio']);
+        $fin = Hora::aMinutos($datos['hora_fin']);
+        if (! $datos['aula_id'] && $grupo && $datos['semestre_id'] && $inicio !== null && $fin !== null && $fin > $inicio) {
+            $datos['aula_id'] = Aulas::libre($grupo, $datos['semestre_id'], $datos['dia'], $inicio, $fin, $clase?->id);
+        }
+
+        return $datos;
     }
 
     private function validarFormato(Request $request): void
     {
         $request->validate([
             'materia_id' => ['required', 'integer'],
-            'docente_id' => ['required', 'integer'],
+            'docente_id' => ['nullable', 'integer'],
             'aula_id' => ['nullable', 'integer'],
             'dia' => ['required', 'integer', 'between:1,5'],
             'hora_inicio' => ['required', 'date_format:H:i'],

@@ -10,7 +10,7 @@
 <div class="barra-catalogo">
     <div>
         <h1>{{ $clase->materia->nombre }}</h1>
-        <p class="tenue" style="margin:0">Grupo {{ $clase->grupo->nombre }} · {{ config('escolar.dias')[$clase->dia] }} {{ $clase->rango }} · {{ $clase->docente->nombre_completo }}</p>
+        <p class="tenue" style="margin:0">Grupo {{ $clase->grupo->nombre }} · {{ config('escolar.dias')[$clase->dia] }} {{ $clase->rango }} · {{ $clase->docente?->nombre_completo ?? 'Sin docente' }}</p>
     </div>
     <form method="POST" action="{{ route('horarios.destroy', $clase) }}" onsubmit="return confirm('¿Quitar esta clase del horario?')">
         @csrf
