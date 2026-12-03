@@ -54,8 +54,12 @@ class GrupoController extends Controller
             'capacidad'   => ['required', 'integer', 'between:1,50'],
             'area'        => ['nullable', 'string', 'max:60'],
         ], [
-            'letra.unique' => 'Ese grupo ya existe en el semestre (mismo grado y letra).',
+            'letra.unique' => 'Ese grupo ya existe en el periodo (mismo grado y letra).',
         ]);
+
+        if ($causa = $this->gradoFueraDelPeriodo($datos)) {
+            return back()->withInput()->withErrors(['grado' => $causa]);
+        }
 
         Grupo::create($datos);
 
@@ -95,8 +99,12 @@ class GrupoController extends Controller
             'capacidad'   => ['required', 'integer', 'between:1,50'],
             'area'        => ['nullable', 'string', 'max:60'],
         ], [
-            'letra.unique' => 'Ese grupo ya existe en el semestre (mismo grado y letra).',
+            'letra.unique' => 'Ese grupo ya existe en el periodo (mismo grado y letra).',
         ]);
+
+        if ($causa = $this->gradoFueraDelPeriodo($datos)) {
+            return back()->withInput()->withErrors(['grado' => $causa]);
+        }
 
         if ($causa = Guardas::cambioGrupo($grupo, (int) $datos['grado'], (int) $datos['semestre_id'])) {
             return back()->withInput()->withErrors(['grado' => $causa]);
@@ -116,5 +124,17 @@ class GrupoController extends Controller
         $grupo->update(['activo' => ! $grupo->activo]);
 
         return redirect()->route('grupos.index')->with('estado', 'Estado del grupo actualizado.');
+    }
+
+    /** Un periodo impar solo tiene 1.º, 3.º y 5.º; uno par solo 2.º, 4.º y 6.º */
+    private function gradoFueraDelPeriodo(array $datos): ?string
+    {
+        $periodo = Semestre::find($datos['semestre_id']);
+
+        if ($periodo && ! $periodo->admiteGrado((int) $datos['grado'])) {
+            return "El periodo {$periodo->nombre} solo tiene grupos de {$periodo->grados_texto}.";
+        }
+
+        return null;
     }
 }

@@ -24,7 +24,7 @@ class BoletaController extends Controller
 
         return view('calificaciones.mias', [
             'boleta' => ($alumno->grupo && $semestre) ? new Boleta($alumno, $semestre) : null,
-            'aviso' => $alumno->grupo ? 'Todavía no hay semestre activo.' : 'Todavía no tienes grupo asignado. Pídeselo a la administración escolar.',
+            'aviso' => $alumno->grupo ? 'Todavía no hay periodo activo.' : 'Todavía no tienes grupo asignado. Pídeselo a la administración escolar.',
         ]);
     }
 

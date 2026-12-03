@@ -19,10 +19,10 @@
 </div>
 
 @if (! $semestre)
-    <div class="mensaje mensaje--aviso">Primero marca un semestre como activo.</div>
+    <div class="mensaje mensaje--aviso">Primero marca un periodo como activo.</div>
 @elseif ($grupos->isEmpty())
     <div class="mensaje mensaje--aviso">
-        {{ $esAdmin ? 'No hay grupos activos en este semestre.' : 'Todavía no tienes clases asignadas en el horario de este semestre.' }}
+        {{ $esAdmin ? 'No hay grupos activos en este periodo.' : 'Todavía no tienes clases asignadas en el horario de este periodo.' }}
     </div>
 @endif
 

@@ -14,7 +14,7 @@ class SemestreSeeder extends Seeder
     {
         Semestre::updateOrCreate(
             ['nombre' => '2026-2027 A'],
-            ['fecha_inicio' => '2026-08-24', 'fecha_fin' => '2027-01-22', 'activo' => true]
+            ['tipo' => 'impar', 'fecha_inicio' => '2026-08-24', 'fecha_fin' => '2027-01-22', 'activo' => true]
         );
     }
 }
