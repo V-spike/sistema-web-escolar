@@ -31,7 +31,7 @@ class DocenteController extends Controller
 
         [, $columna, $direccion] = self::ORDENES[$orden];
 
-        $docentes = Docente::with('materias')
+        $docentes = Docente::with('materias')->withCount('disponibilidades')
             ->when($estado === 'activos', fn ($q) => $q->where('activo', true))
             ->when($estado === 'baja', fn ($q) => $q->where('activo', false))
             ->when($buscar !== '', fn ($q) => $q->where(function ($q) use ($buscar) {

@@ -74,6 +74,7 @@ Route::middleware(['auth', 'sin-cache', 'rol:docente'])->prefix('panel')->group(
     Route::post('mi-disponibilidad', [DisponibilidadController::class, 'guardarMia'])->name('mi.disponibilidad.guardar');
     Route::post('mi-disponibilidad/completa', [DisponibilidadController::class, 'completaMia'])->name('mi.disponibilidad.completa');
     Route::delete('mi-disponibilidad/{rango}', [DisponibilidadController::class, 'quitarMia'])->name('mi.disponibilidad.quitar');
+    Route::get('mi-disponibilidad/formato', [DisponibilidadController::class, 'formatoMio'])->name('mi.disponibilidad.formato');
 });
 
 // ---------- El alumno ve sus calificaciones ----------
@@ -135,6 +136,8 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     Route::post('docentes/{docente}/disponibilidad', [DisponibilidadController::class, 'store'])->name('docentes.disponibilidad.guardar');
     Route::post('docentes/{docente}/disponibilidad/completa', [DisponibilidadController::class, 'completa'])->name('docentes.disponibilidad.completa');
     Route::delete('docentes/{docente}/disponibilidad/{rango}', [DisponibilidadController::class, 'destroy'])->name('docentes.disponibilidad.quitar');
+    Route::get('docentes/{docente}/disponibilidad/formato', [DisponibilidadController::class, 'formato'])->name('docentes.disponibilidad.formato');
+    Route::patch('docentes/{docente}/disponibilidad/cotejar', [DisponibilidadController::class, 'cotejar'])->name('docentes.disponibilidad.cotejar');
 
     // HU-08: grupos
     Route::resource('grupos', GrupoController::class)->except(['show', 'destroy']);

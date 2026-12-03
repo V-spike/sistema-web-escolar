@@ -68,7 +68,12 @@ class MisDatosController extends Controller
             ]);
         }
 
+        $cambiaronHoras = (int) $datos['horas_frente_grupo'] !== (int) $docente->horas_frente_grupo
+            || ($datos['descarga'] ?? null) !== $docente->descarga;
         $docente->update($datos);
+        if ($cambiaronHoras) {
+            $docente->quitarCotejo();   // sus horas salen en el formato firmado
+        }
 
         return redirect()->route('mis-datos')->with('estado', 'Tus datos quedaron guardados.');
     }

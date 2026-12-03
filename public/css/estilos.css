@@ -532,3 +532,12 @@ a.bloque:hover { background: #E2E8F0; box-shadow: 0 2px 8px rgba(31, 57, 90, .12
     .tabla-asignar__form { flex-direction: column; align-items: stretch; }
     .tabla-asignar__form .campo { min-width: 0; }
 }
+
+/* ---------- Formato de disponibilidad (para firmar) ---------- */
+.formato-disponibilidad__encabezado { display: flex; gap: 1rem; align-items: center; margin-bottom: .9rem; }
+.formato-disponibilidad__logo { width: 64px; height: 64px; object-fit: contain; }
+.formato--disponibilidad td { height: 1.6rem; }
+.formato-disponibilidad__si { font-weight: 700; color: var(--primario); background: var(--primario-suave); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.formato-disponibilidad__rangos, .formato-disponibilidad__declaro, .formato-disponibilidad__fecha { font-size: .72rem; margin: .4rem 0; }
+.formato-disponibilidad__declaro { font-style: italic; }
+.formato-disponibilidad__fecha { text-align: right; color: var(--texto-suave); margin-top: 1rem; }
