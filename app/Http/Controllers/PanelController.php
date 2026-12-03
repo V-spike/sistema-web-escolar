@@ -71,8 +71,7 @@ class PanelController extends Controller
 
         // Avance de cada grupo: horas acomodadas contra horas que pide su grado
         $avance = $grupos->map(function ($grupo) use ($mph) {
-            $requeridas = Materia::where('activo', true)->where('semestre', $grupo->grado)
-                ->sum('horas_semana');
+            $requeridas = Materia::delPlan($grupo)->sum('horas_semana');
             $asignadas = round($grupo->clases()->get()->sum->minutos / $mph, 1);
 
             return [

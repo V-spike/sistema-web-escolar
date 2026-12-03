@@ -165,7 +165,7 @@ class CalificacionController extends Controller
         abort_unless($semestre && $grupo->semestre_id === $semestre->id, 404);
 
         $parcial = $this->parcial($request);
-        $materias = $this->materiasDelGrado($grupo->grado);
+        $materias = $this->materiasDelGrupo($grupo);
         $alumnos = $grupo->alumnos()->where('activo', true)->orderBy('name')->get();
 
         // $valores[alumno_id][materia_id] = "8.5"
@@ -222,7 +222,7 @@ class CalificacionController extends Controller
         if ($this->esAdmin()) {
             // Todas las materias de la boleta en todos los grupos del semestre
             $pares = Grupo::where('semestre_id', $semestre->id)->where('activo', true)->orderBy('grado')->orderBy('letra')->get()
-                ->flatMap(fn ($g) => $this->materiasDelGrado($g->grado)->map(fn ($m) => ['grupo' => $g, 'materia' => $m]));
+                ->flatMap(fn ($g) => $this->materiasDelGrupo($g)->map(fn ($m) => ['grupo' => $g, 'materia' => $m]));
         } else {
             // Solo donde el docente tiene clases en el horario
             $docente = auth()->user()->docente;
@@ -251,7 +251,7 @@ class CalificacionController extends Controller
     private function puede(Grupo $grupo, Materia $materia, Semestre $semestre): bool
     {
         $correcta = $grupo->semestre_id === $semestre->id
-            && $materia->semestre === $grupo->grado
+            && $materia->esDelPlanDe($grupo)
             && in_array($materia->tipo, Materia::EN_BOLETA, true);
 
         if (! $correcta || $this->esAdmin()) {
@@ -264,9 +264,9 @@ class CalificacionController extends Controller
             ->where('grupo_id', $grupo->id)->where('materia_id', $materia->id)->exists();
     }
 
-    private function materiasDelGrado(int $grado)
+    private function materiasDelGrupo(Grupo $grupo)
     {
-        return Materia::where('semestre', $grado)->where('activo', true)->whereIn('tipo', Materia::EN_BOLETA)
+        return Materia::delPlan($grupo)->whereIn('tipo', Materia::EN_BOLETA)
             ->orderByRaw("tipo = 'acreditable'")->orderBy('id')->get();
     }
 

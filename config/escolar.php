@@ -24,6 +24,18 @@ return [
     // Parciales del semestre (la boleta muestra I, II y III)
     'parciales' => 3,
 
+    // Áreas de especialidad: solo 5.º y 6.º. Cada grupo de esos grados tiene una y recibe
+    // las materias comunes de su semestre más las de su área.
+    'areas' => [
+        'exactas' => 'Exactas',
+        'biologia' => 'Biología',
+        'administracion' => 'Administración',
+        'sociales' => 'Sociales',
+    ],
+
+    // Semestres que llevan área de especialidad
+    'grados_con_area' => [5, 6],
+
     'dias' => [
         1 => 'Lunes',
         2 => 'Martes',

@@ -9,10 +9,18 @@ use Illuminate\Validation\Rule;
 
 class MateriaController extends Controller
 {
-    public function index()
+    /**
+     * Plan de estudios: las materias ordenadas por semestre y área.
+     * Con ?semestre=3 se ve solo un semestre.
+     */
+    public function index(Request $request)
     {
-        $materias = Materia::orderByDesc('activo')->orderBy('nombre')->get();
-        return view('materias.index', ['materias' => $materias]);
+        $semestre = $request->integer('semestre');
+        $materias = Materia::when($semestre >= 1 && $semestre <= 6, fn ($q) => $q->where('semestre', $semestre))
+            ->orderByDesc('activo')->orderBy('semestre')->orderByRaw('area is not null')->orderBy('area')->orderBy('nombre')
+            ->get();
+
+        return view('materias.index', ['materias' => $materias, 'semestre' => $semestre]);
     }
 
     public function create()
@@ -29,7 +37,12 @@ class MateriaController extends Controller
             'clave_corta' => ['required', 'string', 'max:10'],
             'semestre' => ['required', 'integer', 'between:1,6'],
             'tipo' => ['required', Rule::in(array_keys(Materia::TIPOS))],
-        ]);
+            'area' => ['nullable', Rule::in(array_keys(config('escolar.areas')))],
+        ], $this->mensajes());
+
+        if ($causa = $this->areaFueraDeGrado($datos)) {
+            return back()->withInput()->withErrors(['area' => $causa]);
+        }
 
         Materia::create($datos);
 
@@ -50,7 +63,12 @@ class MateriaController extends Controller
             'clave_corta' => ['required', 'string', 'max:10'],
             'semestre' => ['required', 'integer', 'between:1,6'],
             'tipo' => ['required', Rule::in(array_keys(Materia::TIPOS))],
-        ]);
+            'area' => ['nullable', Rule::in(array_keys(config('escolar.areas')))],
+        ], $this->mensajes());
+
+        if ($causa = $this->areaFueraDeGrado($datos)) {
+            return back()->withInput()->withErrors(['area' => $causa]);
+        }
 
         if ($causa = Guardas::cambioMateria($materia, (int) $datos['semestre'], $datos['tipo'], (int) $datos['horas_semana'])) {
             return back()->withInput()->withErrors(['horas_semana' => $causa]);
@@ -73,5 +91,20 @@ class MateriaController extends Controller
         $mensaje = $materia->activo ? 'Materia reactivada' : 'Materia dada de baja';
 
         return redirect()->route('materias.index')->with('estado', $mensaje);
+    }
+
+    /** Solo 5.º y 6.º llevan materias de especialidad */
+    private function areaFueraDeGrado(array $datos): ?string
+    {
+        if (! empty($datos['area']) && ! in_array((int) $datos['semestre'], config('escolar.grados_con_area'), true)) {
+            return 'Solo las materias de 5.º y 6.º pueden ser de un área de especialidad.';
+        }
+
+        return null;
+    }
+
+    private function mensajes(): array
+    {
+        return ['area.in' => 'Elige un área de la lista.'];
     }
 }
