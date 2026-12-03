@@ -21,7 +21,7 @@
 @if (! $docente)
     <div class="mensaje mensaje--aviso">Tu cuenta todavía no está ligada a un registro de docente. Pídeselo al administrador.</div>
 @elseif ($clases->isEmpty())
-    <div class="mensaje mensaje--aviso">Todavía no tienes clases asignadas en este semestre.</div>
+    <div class="mensaje mensaje--aviso">Todavía no tienes clases asignadas en este periodo.</div>
 @endif
 
 <div class="panel">

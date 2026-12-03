@@ -49,7 +49,7 @@
 
 @if ($lista->isEmpty())
     <div class="panel">
-        <p style="margin:0">Todavía no hay {{ ['grupo' => 'grupos', 'docente' => 'docentes', 'aula' => 'aulas'][$vista] }} activos para este semestre.</p>
+        <p style="margin:0">Todavía no hay {{ ['grupo' => 'grupos', 'docente' => 'docentes', 'aula' => 'aulas'][$vista] }} activos para este periodo.</p>
     </div>
 @else
     <form method="GET" action="{{ route('horarios.index') }}" class="selector no-imprimir">

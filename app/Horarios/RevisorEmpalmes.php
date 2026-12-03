@@ -52,7 +52,7 @@ class RevisorEmpalmes
         $fin = Hora::aMinutos($datos['hora_fin'] ?? null);
 
         // 1. Datos básicos: sin esto no hay nada que comparar
-        if (! $semestre) $r->empalme('semestre', 'No hay un semestre activo. Activa uno en Semestres.');
+        if (! $semestre) $r->empalme('semestre', 'No hay un periodo activo. Activa uno en Periodos.');
         if (! $grupo) $r->empalme('grupo', 'Elige el grupo.');
         if (! $materia) $r->empalme('materia', 'Elige la materia.');
         if (! $docente) $r->empalme('docente', 'Elige el docente.');
@@ -74,7 +74,7 @@ class RevisorEmpalmes
 
         // 2. Que todo esté activo y sea coherente
         if (! $grupo->activo) $r->empalme('grupo_baja', "El grupo {$grupo->nombre} está dado de baja.");
-        if ((int) $grupo->semestre_id !== (int) $semestre->id) $r->empalme('grupo_periodo', "El grupo {$grupo->nombre} no es del semestre {$semestre->nombre}.");
+        if ((int) $grupo->semestre_id !== (int) $semestre->id) $r->empalme('grupo_periodo', "El grupo {$grupo->nombre} no es del periodo {$semestre->nombre}.");
         if (! $materia->activo) $r->empalme('materia_baja', "La materia {$materia->nombre} está dada de baja.");
         if (! $docente->activo) $r->empalme('docente_baja', "El docente {$docente->nombre_completo} está dado de baja.");
         if ($aula && ! $aula->activo) $r->empalme('aula_baja', "El aula {$aula->clave} está dada de baja.");

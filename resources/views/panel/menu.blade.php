@@ -9,7 +9,7 @@
             ['Calificaciones', 'calificaciones.index', ['calificaciones.*', 'boletas.*'], 'calificaciones'],
         ],
         'Catálogos de la escuela' => [
-            ['Semestres', 'semestres.index', 'semestres.*', 'semestres'],
+            ['Periodos', 'semestres.index', 'semestres.*', 'semestres'],
             ['Jornada y recesos', 'jornada.index', 'jornada.*', 'jornada'],
             ['Materias', 'materias.index', 'materias.*', 'materias'],
             ['Aulas', 'aulas.index', 'aulas.*', 'aulas'],

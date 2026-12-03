@@ -1,22 +1,24 @@
 @extends('layouts.app')
 
-@section('titulo', 'Editar semestre')
+@section('titulo', 'Editar periodo')
 
 @section('menu')
     @include('panel.menu')
 @endsection
 
 @section('contenido')
-<h1>Editar semestre</h1>
+<h1>Editar periodo</h1>
 
 <form method="POST" action="{{ route('semestres.update', $semestre) }}" class="formulario">
     @csrf
     @method('PUT')
 
     <label for="nombre" class="campo__etiqueta">Nombre</label>
-    <input id="nombre" name="nombre" type="text" maxlength="50" placeholder="Ej. Agosto–Diciembre 2026" value="{{ old('nombre', $semestre->nombre) }}"
+    <input id="nombre" name="nombre" type="text" maxlength="50" placeholder="Ej. 2027 Febrero–Julio" value="{{ old('nombre', $semestre->nombre) }}"
            class="campo @error('nombre') campo--error @enderror" required autofocus>
     @error('nombre') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
+
+    @include('semestres._tipo', ['tipoActual' => $semestre->tipo])
 
     {{-- El campo date solo entiende año-mes-día (Y-m-d) --}}
     <label for="fecha_inicio" class="campo__etiqueta">Fecha de inicio</label>

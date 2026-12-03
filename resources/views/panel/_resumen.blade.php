@@ -29,7 +29,7 @@
                 <div class="barra-progreso"><i style="width: {{ $fila['porcentaje'] }}%"></i></div>
             </li>
         @empty
-            <li>Sin grupos en el semestre activo.</li>
+            <li>Sin grupos en el periodo activo.</li>
         @endforelse
     </ul>
 </div>
