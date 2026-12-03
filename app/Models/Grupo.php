@@ -47,6 +47,18 @@ class Grupo extends Model
         return $this->hasMany(User::class)->where('rol', 'alumno');
     }
 
+    /** Materias que le tocan según el plan (comunes + su área), sin capturarlas a mano */
+    public function materiasDelPlan()
+    {
+        return Materia::delPlan($this)->orderByDesc('horas_semana')->orderBy('nombre')->get();
+    }
+
+    /** "Exactas" o null */
+    public function getAreaTextoAttribute(): ?string
+    {
+        return $this->area ? (config('escolar.areas')[$this->area] ?? $this->area) : null;
+    }
+
     /** "1.º A" */
     public function getNombreAttribute(): string
     {

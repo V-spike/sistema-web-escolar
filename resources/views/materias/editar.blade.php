@@ -42,6 +42,8 @@
         @endforeach
     </select>
 
+    @include('materias._area')
+
     {{-- Tipo --}}
     <label for="tipo">Tipo</label>
     <select id="tipo" name="tipo" class="campo" required>

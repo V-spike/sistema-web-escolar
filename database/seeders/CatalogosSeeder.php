@@ -47,7 +47,11 @@ class CatalogosSeeder extends Seeder
             5 => [
                 ['CNEYT5', 'CNEyT5', 'Ciencias Naturales, Experimentales y Tecnología V', 4, 'normal'],
                 ['CS5',    'C.S5',   'Ciencias Sociales V', 2, 'normal'],
-                ['TSM1',   'TSM1',   'Temas Selectos de Matemáticas I', 4, 'normal'],
+                // Bloque de especialidad: cada grupo de 5.º lleva solo la de su área (4 h)
+                ['TSM1',   'TSM1',   'Temas Selectos de Matemáticas I', 4, 'normal', 'exactas'],
+                ['TSB1',   'TSB1',   'Temas Selectos de Biología I', 4, 'normal', 'biologia'],
+                ['FAD1',   'FAD1',   'Fundamentos de Administración I', 4, 'normal', 'administracion'],
+                ['TSCS1',  'TSCS1',  'Temas Selectos de Ciencias Sociales I', 4, 'normal', 'sociales'],
                 ['TLR1',   'TLR1',   'Taller de Lectura y Redacción', 3, 'normal'],
                 ['ING5',   'ING5',   'Inglés V', 3, 'normal'],
                 ['HUM4',   'HUM4',   'Humanidades IV', 4, 'normal'],
@@ -60,9 +64,10 @@ class CatalogosSeeder extends Seeder
         ];
 
         foreach ($ejemplo as $semestre => $lista) {
-            foreach ($lista as [$clave, $corta, $nombre, $horas, $tipo]) {
+            foreach ($lista as $fila) {
+                [$clave, $corta, $nombre, $horas, $tipo] = $fila;
                 $materias[] = ['clave' => $clave, 'clave_corta' => $corta, 'nombre' => $nombre,
-                    'semestre' => $semestre, 'horas_semana' => $horas, 'tipo' => $tipo];
+                    'semestre' => $semestre, 'horas_semana' => $horas, 'tipo' => $tipo, 'area' => $fila[5] ?? null];
             }
         }
 
@@ -85,6 +90,7 @@ class CatalogosSeeder extends Seeder
             ['clave' => 'B-4',   'edificio' => 'Edificio B',              'capacidad' => 45,  'tipo' => 'salon'],
             ['clave' => 'B-5',   'edificio' => 'Edificio B',              'capacidad' => 45,  'tipo' => 'salon'],
             ['clave' => 'B-6',   'edificio' => 'Edificio B',              'capacidad' => 45,  'tipo' => 'salon'],
+            ['clave' => 'B-7',   'edificio' => 'Edificio B',              'capacidad' => 45,  'tipo' => 'salon'],
             ['clave' => 'LAB-C', 'edificio' => 'Laboratorio de ciencias', 'capacidad' => 40,  'tipo' => 'laboratorio'],
             ['clave' => 'AUD',   'edificio' => 'Auditorio',               'capacidad' => 200, 'tipo' => 'auditorio'],
         ];

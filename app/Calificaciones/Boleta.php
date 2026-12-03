@@ -25,10 +25,10 @@ class Boleta
     public function __construct(public User $alumno, public Semestre $semestre)
     {
         $parciales = range(1, config('escolar.parciales'));
-        $grado = $alumno->grupo?->grado;
-
-        // Materias del grado que van en la boleta: primero las normales, al final las acreditables (C.A.)
-        $materias = Materia::where('semestre', $grado)->where('activo', true)
+        // Materias del plan del grupo (las de su área en 5.º y 6.º) que van en la boleta:
+        // primero las normales, al final las acreditables (C.A.)
+        $materias = Materia::query()
+            ->when($alumno->grupo, fn ($q) => $q->delPlan($alumno->grupo), fn ($q) => $q->whereRaw('1 = 0'))
             ->whereIn('tipo', Materia::EN_BOLETA)
             ->orderByRaw("tipo = 'acreditable'")->orderBy('id')->get();
 

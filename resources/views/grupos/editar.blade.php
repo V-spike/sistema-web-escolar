@@ -71,11 +71,16 @@
            class="campo @error('capacidad') campo--error @enderror" required>
     @error('capacidad') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
 
-    {{-- Área (solo 5.º y 6.º) --}}
-    <label for="area" class="campo__etiqueta">Área</label>
-    <input id="area" name="area" type="text" maxlength="60"
-           value="{{ old('area', $grupo->area ?? '') }}"
-           class="campo @error('area') campo--error @enderror">
+    {{-- Área de especialidad (solo 5.º y 6.º): decide qué bloque de materias recibe el grupo --}}
+    <label for="area" class="campo__etiqueta">Área de especialidad</label>
+    <select id="area" name="area" class="campo @error('area') campo--error @enderror">
+        <option value="">No aplica (1.º a 4.º)</option>
+        @foreach (config('escolar.areas') as $valor => $texto)
+            <option value="{{ $valor }}" @selected(old('area', $grupo->area ?? '') === $valor)>{{ $texto }}</option>
+        @endforeach
+    </select>
+    <small class="campo__ayuda">Obligatoria en 5.º y 6.º: el grupo recibe las materias comunes más las de su área.</small>
+    @error('area') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
     <small class="campo__ayuda">Solo 5.º y 6.º. Déjalo vacío en los demás grados.</small>
     @error('area') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
 

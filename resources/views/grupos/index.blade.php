@@ -26,7 +26,7 @@
                 <td>
                     {{ $grupo->grado }}.º {{ $grupo->letra }}
                     @if ($grupo->area)
-                        <small>· {{ $grupo->area }}</small>
+                        <small>· {{ $grupo->area_texto }}</small>
                     @endif
                 </td>
                 <td>{{ $grupo->semestre->nombre }}</td>

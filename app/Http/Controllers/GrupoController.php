@@ -52,13 +52,16 @@ class GrupoController extends Controller
             ],
             'aula_id'     => ['nullable', 'exists:aulas,id'],
             'capacidad'   => ['required', 'integer', 'between:1,50'],
-            'area'        => ['nullable', 'string', 'max:60'],
+            'area'        => ['nullable', Rule::in(array_keys(config('escolar.areas')))],
         ], [
             'letra.unique' => 'Ese grupo ya existe en el periodo (mismo grado y letra).',
         ]);
 
         if ($causa = $this->gradoFueraDelPeriodo($datos)) {
             return back()->withInput()->withErrors(['grado' => $causa]);
+        }
+        if ($causa = $this->areaIncorrecta($datos)) {
+            return back()->withInput()->withErrors(['area' => $causa]);
         }
 
         Grupo::create($datos);
@@ -97,13 +100,20 @@ class GrupoController extends Controller
             ],
             'aula_id'     => ['nullable', 'exists:aulas,id'],
             'capacidad'   => ['required', 'integer', 'between:1,50'],
-            'area'        => ['nullable', 'string', 'max:60'],
+            'area'        => ['nullable', Rule::in(array_keys(config('escolar.areas')))],
         ], [
             'letra.unique' => 'Ese grupo ya existe en el periodo (mismo grado y letra).',
         ]);
 
         if ($causa = $this->gradoFueraDelPeriodo($datos)) {
             return back()->withInput()->withErrors(['grado' => $causa]);
+        }
+        if ($causa = $this->areaIncorrecta($datos)) {
+            return back()->withInput()->withErrors(['area' => $causa]);
+        }
+
+        if (($datos['area'] ?? null) !== $grupo->area && $grupo->clases()->exists()) {
+            return back()->withInput()->withErrors(['area' => "No puedes cambiar el área del grupo {$grupo->nombre}: ya tiene horario con las materias de su área. Quita su horario primero."]);
         }
 
         if ($causa = Guardas::cambioGrupo($grupo, (int) $datos['grado'], (int) $datos['semestre_id'])) {
@@ -133,6 +143,21 @@ class GrupoController extends Controller
 
         if ($periodo && ! $periodo->admiteGrado((int) $datos['grado'])) {
             return "El periodo {$periodo->nombre} solo tiene grupos de {$periodo->grados_texto}.";
+        }
+
+        return null;
+    }
+
+    /** 5.º y 6.º necesitan área (para saber qué materias de especialidad llevan); los demás no llevan */
+    private function areaIncorrecta(array &$datos): ?string
+    {
+        $conArea = in_array((int) $datos['grado'], config('escolar.grados_con_area'), true);
+
+        if ($conArea && empty($datos['area'])) {
+            return 'Elige el área de especialidad: los grupos de 5.º y 6.º llevan materias de su área.';
+        }
+        if (! $conArea) {
+            $datos['area'] = null;
         }
 
         return null;

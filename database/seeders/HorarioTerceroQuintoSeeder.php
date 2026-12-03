@@ -40,7 +40,7 @@ class HorarioTerceroQuintoSeeder extends Seeder
 
         foreach ($grupos as $g => $grupo) {
             // Primero las materias con más horas: son las más difíciles de acomodar
-            $materias = Materia::where('activo', true)->where('semestre', $grupo->grado)->orderByDesc('horas_semana')->get();
+            $materias = Materia::delPlan($grupo)->orderByDesc('horas_semana')->get();
 
             foreach ($materias as $materia) {
                 $faltan = $materia->horas_semana;

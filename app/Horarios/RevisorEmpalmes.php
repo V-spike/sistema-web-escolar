@@ -80,6 +80,9 @@ class RevisorEmpalmes
         if ($aula && ! $aula->activo) $r->empalme('aula_baja', "El aula {$aula->clave} está dada de baja.");
         if ((int) $materia->semestre !== (int) $grupo->grado) {
             $r->empalme('materia_grado', "{$materia->nombre} es de {$materia->semestre}.º semestre y el grupo {$grupo->nombre} es de {$grupo->grado}.º.");
+        } elseif (! $materia->esDelPlanDe($grupo)) {
+            $r->empalme('materia_area', "{$materia->nombre} es solo del área {$materia->area_texto} y el grupo {$grupo->nombre} es de "
+                . ($grupo->area_texto ?? 'ninguna área') . '.');
         }
         if (! $docente->materias()->whereKey($materia->id)->exists()) {
             $r->empalme('perfil', "{$docente->nombre_completo} no tiene {$materia->nombre} en su perfil. Agrégala en Docentes si sí la puede dar.");

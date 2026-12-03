@@ -42,6 +42,8 @@
     </select>
     @error('semestre') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
 
+    @include('materias._area')
+
     <label for="tipo" class="campo__etiqueta">Tipo</label>
     <select id="tipo" name="tipo"
             class="campo @error('tipo') campo--error @enderror" required>

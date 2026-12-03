@@ -58,8 +58,7 @@ class HorarioController extends Controller
             $semana->conClases($clases, $vista, $problemas);
 
             if ($vista === 'grupo') {
-                $materias = Materia::where('activo', true)->where('semestre', $elegido->grado)
-                    ->orderBy('nombre')->get();
+                $materias = Materia::delPlan($elegido)->orderBy('nombre')->get();
                 $carga = $this->carga($elegido, $materias, $clases);
             }
         }
@@ -118,8 +117,7 @@ class HorarioController extends Controller
 
         return view('horarios.editar', [
             'clase' => $clase,
-            'materias' => Materia::where('activo', true)->where('semestre', $clase->grupo->grado)
-                ->orderBy('nombre')->get(),
+            'materias' => Materia::delPlan($clase->grupo)->orderBy('nombre')->get(),
             'docentes' => Docente::where('activo', true)->with('materias:id')->orderBy('apellido_paterno')->get(),
             'aulas' => Aula::where('activo', true)->orderBy('clave')->get(),
             'revision' => $this->revisor->revisar($clase->only([
