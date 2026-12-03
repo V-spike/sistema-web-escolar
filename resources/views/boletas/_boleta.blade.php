@@ -42,7 +42,7 @@
         <tr><th colspan="5">Datos del educando</th></tr>
         <tr>
             <td class="formato__etiqueta">Nombre</td><td class="formato__etiqueta">CURP</td>
-            <td class="formato__etiqueta">Periodo</td><td class="formato__etiqueta">Grupo</td>
+            <td class="formato__etiqueta">Semestre</td><td class="formato__etiqueta">Grupo</td>
             <td class="formato__etiqueta">Periodo escolar</td>
         </tr>
         <tr>
