@@ -22,6 +22,19 @@
 @if (! $boleta)
     <div class="mensaje mensaje--aviso">{{ $aviso }}</div>
 @else
+    {{-- R: el sistema avisa solo cuando una materia queda reprobada --}}
+    @if ($boleta->reprobadas)
+        <div @class(['alerta', 'alerta--empalme' => $boleta->excedeR, 'alerta--aviso' => ! $boleta->excedeR])>
+            @if ($boleta->excedeR)
+                <h3>Reprobaste {{ count($boleta->reprobadas) }} materias</h3>
+                <p style="margin:.2rem 0 0">El máximo para presentar R es {{ config('escolar.maximo_r') }}. Acude a control escolar para ver tu situación.</p>
+            @else
+                <h3>Tienes {{ count($boleta->reprobadas) }} {{ count($boleta->reprobadas) === 1 ? 'materia' : 'materias' }} en R</h3>
+                <p style="margin:.2rem 0 0">{{ collect($boleta->reprobadas)->pluck('nombre')->join(', ') }}. Recibe asesorías y presenta el examen de R.</p>
+            @endif
+        </div>
+    @endif
+
     <div class="tabla-contenedor">
         <table class="tabla-catalogo tabla-calificaciones">
             <thead>
@@ -43,7 +56,10 @@
                         @endphp
                         <td @class(['calif', 'calif--baja' => $reprobada, 'calif--vacia' => $valor === null])>{{ $valor ?? '—' }}</td>
                     @endforeach
-                    <td class="calif calif--final">{{ $fila['final_texto'] ?: '—' }}</td>
+                    <td @class(['calif', 'calif--final', 'calif--baja' => $fila['en_r']])>
+                        {{ $fila['final_texto'] ?: '—' }}
+                        @if ($fila['en_r']) <small>R{{ $fila['examen_r']?->calificacion ? ': ' . $fila['examen_r']->calificacion : '' }}</small> @endif
+                    </td>
                     <td class="calif calif--vacia">{{ $fila['faltas'] ?? '—' }}</td>
                 </tr>
             @endforeach

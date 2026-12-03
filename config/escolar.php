@@ -24,6 +24,13 @@ return [
     // Parciales del semestre (la boleta muestra I, II y III)
     'parciales' => 3,
 
+    // Calificación mínima para aprobar una materia
+    'aprobatoria' => 6,
+
+    // R: si el promedio final de una materia queda reprobado, el alumno pasa a R (asesorías y otro examen).
+    // Máximo de materias que puede llevar en R; con más, ya no puede presentar R.
+    'maximo_r' => 3,
+
     // Áreas de especialidad: solo 5.º y 6.º. Cada grupo de esos grados tiene una y recibe
     // las materias comunes de su semestre más las de su área.
     'areas' => [

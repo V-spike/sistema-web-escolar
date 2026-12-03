@@ -5,6 +5,7 @@ namespace App\Calificaciones;
 use App\Models\Calificacion;
 use App\Models\ClaseImpartida;
 use App\Models\Conducta;
+use App\Models\ExamenR;
 use App\Models\Materia;
 use App\Models\Semestre;
 use App\Models\User;
@@ -21,6 +22,12 @@ class Boleta
     public ?float $promedioGeneral = null;
     public string $tipoExamen = '';       // "2P" = la boleta va hasta el segundo parcial
     public ?string $conducta = null;      // "buena", "regular", "mala" o null si no se ha capturado
+
+    /** Materias normales con promedio final reprobado (van a R) */
+    public array $reprobadas = [];
+
+    /** true si reprobó más materias de las que se pueden llevar en R */
+    public bool $excedeR = false;
 
     public function __construct(public User $alumno, public Semestre $semestre)
     {
@@ -51,6 +58,18 @@ class Boleta
                 'faltas' => $deLaMateria->whereNotNull('faltas')->isEmpty() ? null : $deLaMateria->sum('faltas'),
             ];
         }
+
+        // R: materias normales con los parciales completos y promedio reprobado
+        $examenes = ExamenR::where('semestre_id', $semestre->id)->where('alumno_id', $alumno->id)->get()->keyBy('materia_id');
+        foreach ($this->filas as $i => $fila) {
+            $enR = $fila['tipo'] === 'normal' && $fila['final'] !== null && $fila['final'] < config('escolar.aprobatoria');
+            $this->filas[$i]['en_r'] = $enR;
+            $this->filas[$i]['examen_r'] = $enR ? $examenes->get($fila['materia']->id) : null;
+            if ($enR) {
+                $this->reprobadas[] = $fila['materia'];
+            }
+        }
+        $this->excedeR = count($this->reprobadas) > config('escolar.maximo_r');
 
         // Promedio de cada parcial: solo materias con número (las acreditables no promedian)
         foreach ($parciales as $p) {

@@ -39,6 +39,7 @@
                         <a href="{{ route('calificaciones.informe', [$grupo, 'parcial' => $p]) }}" class="btn btn--secundario btn--chico btn--enlace">Informe {{ $p }}P</a>
                     @endforeach
                     <a href="{{ route('calificaciones.conducta', $grupo) }}" class="btn btn--secundario btn--chico btn--enlace">Conducta</a>
+                    <a href="{{ route('materias-r.index', $grupo) }}" class="btn btn--secundario btn--chico btn--enlace">Materias en R</a>
                     <a href="{{ route('boletas.grupo', $grupo) }}" class="btn btn--primario btn--chico btn--enlace">Boletas para imprimir</a>
                 @endif
             </div>
