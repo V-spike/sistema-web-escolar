@@ -60,7 +60,7 @@
     @endif
 @endif
 
-<details class="panel generador no-imprimir" @if ($porGrado->sum('con_horario') === 0) open @endif>
+<details class="panel generador no-imprimir" @if ($porGrado->sum('con_horario') < $porGrado->sum('total')) open @endif>
     <summary class="generador__titulo">
         <strong>Generar horario automático</strong>
         <span class="tenue">
