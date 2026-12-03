@@ -38,4 +38,41 @@ class Espacios
 
         return $espacios;
     }
+
+    /**
+     * Convierte horas clase elegidas por día en rangos de hora: las seguidas se juntan
+     * (una hora después de un receso cuenta como seguida, porque en el receso no hay clase).
+     *
+     * @param  array<int, int[]>  $elegidas  [dia => [números de hora clase]]
+     * @return array<int, array{0: int, 1: int, 2: int}>  [dia, inicio, fin] en minutos
+     */
+    public static function aRangos(array $elegidas, ?array $espacios = null): array
+    {
+        $espacios ??= self::delDia();
+        $rangos = [];
+
+        foreach ($elegidas as $dia => $lista) {
+            $lista = array_values(array_unique(array_map('intval', $lista)));
+            sort($lista);
+            $inicio = $anterior = null;
+
+            foreach ($lista as $e) {
+                if ($anterior !== null && $e === $anterior + 1) {
+                    $anterior = $e;
+                    continue;
+                }
+                if ($inicio !== null) {
+                    $rangos[] = [(int) $dia, $espacios[$inicio]['inicio'], $espacios[$anterior]['fin']];
+                }
+                $inicio = $anterior = $e;
+            }
+            if ($inicio !== null) {
+                $rangos[] = [(int) $dia, $espacios[$inicio]['inicio'], $espacios[$anterior]['fin']];
+            }
+        }
+
+        usort($rangos, fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+
+        return $rangos;
+    }
 }

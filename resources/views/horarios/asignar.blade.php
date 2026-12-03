@@ -22,7 +22,7 @@
     </div>
     <div class="barra-catalogo__acciones">
         <a href="{{ route('horarios.index') }}" class="btn btn--secundario btn--chico btn--enlace">Ver horario</a>
-        @if ($faltan)
+        @if ($faltanDelGrado)
             <form method="POST" action="{{ route('horarios.asignar.sugerir') }}"
                   onsubmit="return confirm('Se pondrá en cada materia sin docente al que puede y tiene más horas libres. Después puedes cambiar cualquiera. ¿Continuar?')">
                 @csrf

@@ -4,10 +4,12 @@ Sistema para armar el horario de una escuela sin empalmes, quitándole a la admi
 
 1. **Periodos**: impar (1.º, 3.º y 5.º) y par (2.º, 4.º y 6.º). Al crear uno, sus grupos se arman solos a partir del anterior.
 2. **Plan de estudios**: cada grupo recibe solo las materias de su semestre; 5.º y 6.º además las de su área (Exactas, Biología, Administración o Sociales).
-3. **Generar horario**: un botón pone todas las materias de todos los grupos, con sus horas y aulas, sin empalmes. Una misma materia se reparte en horas distintas entre grupos para que un docente pueda dar varios.
+3. **Generar horario**: un botón pone todas las materias de todos los grupos, con sus horas y aulas, sin empalmes. Una misma materia se reparte en horas distintas entre grupos para que un docente pueda dar varios, y cada materia se pone, de preferencia, a una hora en la que algún docente de esa materia está disponible.
 4. **Asignar docentes** al final: por cada materia solo se puede elegir a quien la tiene en su perfil, está disponible, está libre a esa hora y le alcanzan sus horas frente a grupo. "Sugerir docentes" llena lo que falta.
-5. **El docente** captura sus datos, cuántas horas da frente a grupo (el resto es descarga) y su disponibilidad; imprime el formato, lo firma y la administración lo coteja.
+5. **El docente** captura sus datos personales en "Mis datos" y, en "Mi disponibilidad", hace 3 pasos: 1) su plaza y cuántas horas da frente a grupo (el resto es descarga), 2) toca en la semana los cuadros de las horas en que puede dar clase, 3) imprime el formato, lo firma y la administración lo coteja.
 6. **Materias en R**: el sistema detecta las reprobadas y no deja pasar de 3 en R.
+
+Para probar el proceso completo con disponibilidades reales (cada docente distinto), `php artisan db:seed --class=DocentesCapturaronSeeder` simula que los docentes ya hicieron sus 3 pasos, sin borrar nada más; luego se genera el horario y se asignan docentes. `migrate:fresh --seed` ya lo incluye.
 
 Todo se puede ajustar a mano, y el sistema rechaza cualquier cambio que se empalme explicando la causa.
 

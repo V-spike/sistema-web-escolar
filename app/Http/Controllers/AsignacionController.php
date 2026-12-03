@@ -45,6 +45,9 @@ class AsignacionController extends Controller
             'cargas' => $cargas,
             'faltan' => Clase::where('semestre_id', $periodo->id)->whereNull('docente_id')->count(),
             'total' => Clase::where('semestre_id', $periodo->id)->count(),
+            // El botón "Sugerir" solo sale si a este semestre le faltan docentes
+            'faltanDelGrado' => $grado ? Clase::where('semestre_id', $periodo->id)->whereNull('docente_id')
+                ->whereHas('grupo', fn ($g) => $g->where('grado', $grado))->count() : 0,
         ]);
     }
 
