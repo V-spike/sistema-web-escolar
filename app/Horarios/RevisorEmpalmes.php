@@ -153,9 +153,10 @@ class RevisorEmpalmes
 
         $delDocente = $docente ? Clase::where('semestre_id', $semestre->id)->where('docente_id', $docente->id)
             ->when($ignorarId, fn ($q) => $q->whereKeyNot($ignorarId))->get()->sum->minutos : 0;
-        $plaza = $docente ? $docente->horas_plaza * $mph : PHP_INT_MAX;
+        // Solo cuentan las horas frente a grupo, no toda la plaza (el resto es descarga)
+        $plaza = $docente ? $docente->horas_clase * $mph : PHP_INT_MAX;
         if ($docente && $delDocente + $minutos > $plaza) {
-            $r->empalme('horas_plaza', "{$docente->nombre_completo} tiene plaza de {$docente->horas_plaza} h ("
+            $r->empalme('horas_plaza', "{$docente->nombre_completo} puede dar {$docente->horas_clase} h frente a grupo ("
                 . Hora::duracion($plaza) . ') y ya tiene ' . Hora::duracion($delDocente) . ' asignadas.');
         }
 

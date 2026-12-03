@@ -27,6 +27,8 @@ class Docente extends Model
         'doctorado',
         'cedula',
         'horas_plaza',
+        'horas_frente_grupo',
+        'descarga',
         'activo',
     ];
 
@@ -35,6 +37,7 @@ class Docente extends Model
         return [
             'activo' => 'boolean',
             'horas_plaza' => 'integer',
+            'horas_frente_grupo' => 'integer',
         ];
     }
 
@@ -56,6 +59,21 @@ class Docente extends Model
     public function clases(): HasMany
     {
         return $this->hasMany(Clase::class);
+    }
+
+    /**
+     * Horas que puede dar clase a la semana: las que capturó frente a grupo,
+     * o toda la plaza si todavía no las captura.
+     */
+    public function getHorasClaseAttribute(): int
+    {
+        return $this->horas_frente_grupo ?? $this->horas_plaza;
+    }
+
+    /** Horas de descarga (oficina, administrativas…): plaza − frente a grupo */
+    public function getHorasDescargaAttribute(): int
+    {
+        return max(0, $this->horas_plaza - $this->horas_clase);
     }
 
     /** "Acosta Rebolledo Isaí Rubén" */

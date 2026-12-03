@@ -199,7 +199,7 @@ class HorarioTest extends TestCase
         $docente->update(['horas_plaza' => 1]);
         $this->guardar()->assertSessionMissing('empalmes');
 
-        $this->rechazada(['dia' => 2], 'horas_plaza', 'tiene plaza de 1 h');
+        $this->rechazada(['dia' => 2], 'horas_plaza', 'puede dar 1 h frente a grupo');
     }
 
     public function test_horas_al_reves(): void

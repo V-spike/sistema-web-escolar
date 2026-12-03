@@ -13,6 +13,7 @@ use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\CuentaDocenteController;
 use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\HorarioController;
+use App\Http\Controllers\AsignacionController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AdministradorController;
@@ -85,6 +86,10 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     Route::get('horarios', [HorarioController::class, 'index'])->name('horarios.index');
     Route::post('horarios/revisar', [HorarioController::class, 'revisar'])->name('horarios.revisar');
     Route::post('horarios/generar', [HorarioController::class, 'generar'])->name('horarios.generar');
+    // Último paso: repartir docentes en el horario ya generado
+    Route::get('horarios/docentes', [AsignacionController::class, 'index'])->name('horarios.asignar');
+    Route::put('horarios/docentes', [AsignacionController::class, 'guardar'])->name('horarios.asignar.guardar');
+    Route::post('horarios/docentes/sugerir', [AsignacionController::class, 'sugerir'])->name('horarios.asignar.sugerir');
     Route::post('horarios', [HorarioController::class, 'store'])->name('horarios.store');
     Route::get('horarios/{clase}/editar', [HorarioController::class, 'edit'])->name('horarios.edit');
     Route::put('horarios/{clase}', [HorarioController::class, 'update'])->name('horarios.update');
