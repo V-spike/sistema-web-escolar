@@ -79,9 +79,9 @@
                 <td>{{ $fila['faltas'] ?? '' }}</td>
                 @foreach ($parciales as $p) <td>{{ $fila['parciales'][$p] ?? '-' }}</td> @endforeach
                 <td>{{ $fila['final'] ?? '' }}</td>
-                <td>{{ $fila['final_texto'] }}</td>
+                <td>{{ $fila['final_texto'] }}{{ ($fila['examen_r'] ?? null)?->calificacion ? ' / R: ' . $fila['examen_r']->calificacion : '' }}</td>
                 <td class="formato__letra">{{ $fila['letra'] }}</td>
-                <td>{{ $boleta->tipoExamen }}</td>
+                <td>{{ ($fila['en_r'] ?? false) ? 'R' : $boleta->tipoExamen }}</td>
             </tr>
         @endforeach
         </tbody>

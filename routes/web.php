@@ -20,6 +20,7 @@ use App\Http\Controllers\AdministradorController;
 use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\BoletaController;
 use App\Http\Controllers\MisDatosController;
+use App\Http\Controllers\MateriasRController;
 
 Route::redirect('/', '/login');
 
@@ -89,6 +90,10 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     Route::get('informes/{grupo}', [CalificacionController::class, 'informe'])->name('calificaciones.informe');
     Route::get('boletas/grupo/{grupo}', [BoletaController::class, 'grupo'])->name('boletas.grupo');
     Route::get('boletas/alumno/{alumno}', [BoletaController::class, 'alumno'])->name('boletas.alumno');
+
+    // Materias en R (reprobadas): el sistema las detecta y valida el máximo de 3
+    Route::get('materias-r/{grupo}', [MateriasRController::class, 'index'])->name('materias-r.index');
+    Route::put('materias-r/{grupo}', [MateriasRController::class, 'guardar'])->name('materias-r.guardar');
 
     // Conducta del semestre (sale en la boleta)
     Route::get('conducta/{grupo}', [CalificacionController::class, 'conducta'])->name('calificaciones.conducta');
