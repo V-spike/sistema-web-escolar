@@ -18,7 +18,7 @@
 <div class="barra-catalogo">
     <div>
         <h1>Acomodar horario</h1>
-        <p class="tenue" style="margin:0">Semestre {{ $semestre->nombre }} · jornada {{ $jornada->hora_entrada_corta }}–{{ $jornada->hora_salida_corta }} · hora clase de {{ $jornada->minutos_por_hora }} min</p>
+        <p class="tenue" style="margin:0">Periodo {{ $semestre->nombre }} · jornada {{ $jornada->hora_entrada_corta }}–{{ $jornada->hora_salida_corta }} · hora clase de {{ $jornada->minutos_por_hora }} min</p>
     </div>
     <div class="barra-catalogo__acciones no-imprimir">
         <div class="pestanas" role="tablist">
@@ -31,6 +31,69 @@
 </div>
 
 @include('horarios._revision')
+
+{{-- Corrección del profe: el horario se arma solo y la administración solo lo revisa --}}
+@if (session('generacion'))
+    @php $gen = session('generacion'); @endphp
+    @if ($gen['faltantes'])
+        <div class="alerta alerta--empalme no-imprimir">
+            <h3>Faltaron horas por acomodar</h3>
+            <ul>
+                @foreach ($gen['faltantes'] as $f)
+                    <li>{{ $f['causa'] }}{{ $f['horas'] ? " (faltan {$f['horas']} h)" : '' }}</li>
+                @endforeach
+            </ul>
+            <p style="margin:.3rem 0 0">Revisa que la jornada tenga suficientes horas clase para el plan de estudios.</p>
+        </div>
+    @endif
+    @if ($gen['saltados'])
+        <div class="alerta alerta--aviso no-imprimir">
+            <h3>No se tocaron {{ count($gen['saltados']) }} grupos porque ya tenían horario</h3>
+            <p style="margin:.2rem 0 0">{{ implode(', ', $gen['saltados']) }}. Marca “Rehacer” para volver a armarlos.</p>
+        </div>
+    @endif
+    @if ($gen['sin_aula'])
+        <div class="alerta alerta--aviso no-imprimir">
+            <h3>{{ $gen['sin_aula'] }} clases quedaron sin aula</h3>
+            <p style="margin:.2rem 0 0">No había un salón libre a esa hora. Ábrelas para elegir una.</p>
+        </div>
+    @endif
+@endif
+
+<details class="panel generador no-imprimir" @if ($porGrado->sum('con_horario') === 0) open @endif>
+    <summary class="generador__titulo">
+        <strong>Generar horario automático</strong>
+        <span class="tenue">
+            {{ $porGrado->sum('con_horario') }} de {{ $porGrado->sum('total') }} grupos con horario
+            @if ($sinDocente) · {{ $sinDocente }} clases sin docente @endif
+        </span>
+    </summary>
+    <form method="POST" action="{{ route('horarios.generar') }}" class="generador__form"
+          onsubmit="return !this.rehacer.checked || confirm('Se borrará el horario de los grupos marcados (y sus docentes asignados) para armarlo de nuevo. ¿Continuar?')">
+        @csrf
+        <p class="tenue" style="margin:0">
+            El sistema pone en cada grupo todas las materias de su plan con sus horas, sin empalmes con los demás grupos,
+            y le asigna aula. Procura que una misma materia no caiga a la misma hora en varios grupos, para que un docente pueda dar varios.
+            Después asignas los docentes según su disponibilidad.
+        </p>
+        <div class="casillas">
+            @forelse ($porGrado as $grado => $info)
+                <label class="casilla">
+                    <input type="checkbox" name="grados[]" value="{{ $grado }}" @checked($info['con_horario'] < $info['total'])>
+                    {{ $grado }}.º semestre · {{ $info['total'] }} grupos ({{ $info['con_horario'] }} con horario)
+                </label>
+            @empty
+                <span>No hay grupos en el periodo. Créalos en Grupos.</span>
+            @endforelse
+        </div>
+        <label class="casilla">
+            <input type="checkbox" name="rehacer" value="1">
+            Rehacer: borrar el horario que ya tengan esos grupos y armarlo de nuevo
+        </label>
+        @error('grados') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
+        <div><button type="submit" class="btn btn--primario">Generar horario</button></div>
+    </form>
+</details>
 
 @if ($problemas->isNotEmpty())
     <div class="alerta alerta--empalme no-imprimir">

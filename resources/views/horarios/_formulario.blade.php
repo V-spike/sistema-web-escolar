@@ -32,9 +32,9 @@
         @error('materia_id') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
 
         <label for="docente_id" class="campo__etiqueta">Docente</label>
-        <select id="docente_id" name="docente_id" class="campo @error('docente_id') campo--error @enderror" required
+        <select id="docente_id" name="docente_id" class="campo @error('docente_id') campo--error @enderror"
                 data-perfiles='@json($perfiles)'>
-            <option value="">Elige el docente…</option>
+            <option value="">Sin docente por ahora (se asigna después)</option>
             @foreach ($docentes as $docente)
                 <option value="{{ $docente->id }}" @selected((int) old('docente_id', $clase?->docente_id) === $docente->id)>
                     {{ $docente->nombre_completo }} ({{ $docente->horas_plaza }} h)
@@ -80,11 +80,12 @@
     {{-- Paso 3 --}}
     <fieldset class="paso">
         <legend class="paso__titulo"><span class="paso__numero">3</span> Aula</legend>
+        <span class="campo__ayuda">Si la dejas en automática, el sistema le pone su salón o uno libre. Puedes cambiarla, pero nunca a una ocupada.</span>
 
         <select id="aula_id" name="aula_id" class="campo" aria-label="Aula">
-            <option value="">Sin aula</option>
+            <option value="">Automática: su salón o uno libre</option>
             @foreach ($aulas as $aula)
-                <option value="{{ $aula->id }}" @selected((int) old('aula_id', $clase?->aula_id ?? $grupo->aula_id) === $aula->id)>
+                <option value="{{ $aula->id }}" @selected((int) old('aula_id', $clase?->aula_id) === $aula->id)>
                     {{ $aula->clave }} · {{ $aula->edificio }} ({{ $aula->capacidad }})
                 </option>
             @endforeach
@@ -158,7 +159,7 @@ document.querySelectorAll('.formulario--clase').forEach(function (form) {
             const datos = new FormData(form);
             datos.delete('_method');
             if (form.dataset.ignorar) datos.append('ignorar', form.dataset.ignorar);
-            if (!datos.get('materia_id') || !datos.get('docente_id') || !datos.get('hora_inicio') || !datos.get('hora_fin')) {
+            if (!datos.get('materia_id') || !datos.get('hora_inicio') || !datos.get('hora_fin')) {
                 caja.innerHTML = '';
                 return;
             }

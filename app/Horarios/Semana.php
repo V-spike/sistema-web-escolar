@@ -118,6 +118,10 @@ class Semana
     /** "Isaí Acosta": primer nombre y primer apellido, para que quepa en el cuadro */
     private function nombreCorto($docente): string
     {
+        if (! $docente) {
+            return 'Sin docente';
+        }
+
         return strtok($docente->nombre, ' ') . ' ' . $docente->apellido_paterno;
     }
 }

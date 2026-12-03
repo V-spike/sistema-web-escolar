@@ -515,3 +515,11 @@ a.bloque:hover { background: #E2E8F0; box-shadow: 0 2px 8px rgba(31, 57, 90, .12
     .formato { min-width: 640px; }
     .pestanas { flex-wrap: wrap; }
 }
+
+/* ---------- Generar horario automático ---------- */
+.generador { margin-bottom: 1.25rem; }
+.generador__titulo { cursor: pointer; display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; list-style: none; }
+.generador__titulo::-webkit-details-marker { display: none; }
+.generador__titulo::before { content: "▸"; color: var(--primario); }
+.generador[open] .generador__titulo::before { content: "▾"; }
+.generador__form { display: grid; gap: .9rem; margin-top: 1rem; }

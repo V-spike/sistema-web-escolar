@@ -84,6 +84,7 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     // Horario: acomodar clases sin empalmes
     Route::get('horarios', [HorarioController::class, 'index'])->name('horarios.index');
     Route::post('horarios/revisar', [HorarioController::class, 'revisar'])->name('horarios.revisar');
+    Route::post('horarios/generar', [HorarioController::class, 'generar'])->name('horarios.generar');
     Route::post('horarios', [HorarioController::class, 'store'])->name('horarios.store');
     Route::get('horarios/{clase}/editar', [HorarioController::class, 'edit'])->name('horarios.edit');
     Route::put('horarios/{clase}', [HorarioController::class, 'update'])->name('horarios.update');

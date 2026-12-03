@@ -23,7 +23,7 @@ use App\Models\Semestre;
  *  - el grupo ya completó las horas de la materia o el docente las de su plaza
  *
  * Avisos (sí se guarda): sin aula, aula más chica que el grupo, más de 2 horas de la misma
- * materia el mismo día, docente sin disponibilidad capturada.
+ * materia el mismo día, docente sin disponibilidad capturada, clase todavía sin docente.
  */
 class RevisorEmpalmes
 {
@@ -45,7 +45,8 @@ class RevisorEmpalmes
         $semestre = Semestre::find($datos['semestre_id'] ?? null);
         $grupo = Grupo::find($datos['grupo_id'] ?? null);
         $materia = Materia::find($datos['materia_id'] ?? null);
-        $docente = Docente::find($datos['docente_id'] ?? null);
+        // El docente puede faltar: el horario se arma primero y los docentes se asignan al final
+        $docente = empty($datos['docente_id']) ? null : Docente::find($datos['docente_id']);
         $aula = empty($datos['aula_id']) ? null : Aula::find($datos['aula_id']);
         $dia = (int) ($datos['dia'] ?? 0);
         $inicio = Hora::aMinutos($datos['hora_inicio'] ?? null);
@@ -55,7 +56,7 @@ class RevisorEmpalmes
         if (! $semestre) $r->empalme('semestre', 'No hay un periodo activo. Activa uno en Periodos.');
         if (! $grupo) $r->empalme('grupo', 'Elige el grupo.');
         if (! $materia) $r->empalme('materia', 'Elige la materia.');
-        if (! $docente) $r->empalme('docente', 'Elige el docente.');
+        if (! empty($datos['docente_id']) && ! $docente) $r->empalme('docente', 'El docente elegido no existe.');
         if (! empty($datos['aula_id']) && ! $aula) $r->empalme('aula', 'El aula elegida no existe.');
         if (! isset($this->dias[$dia])) $r->empalme('dia', 'Elige un día de lunes a viernes.');
         if ($inicio === null || $fin === null) {
@@ -76,7 +77,7 @@ class RevisorEmpalmes
         if (! $grupo->activo) $r->empalme('grupo_baja', "El grupo {$grupo->nombre} está dado de baja.");
         if ((int) $grupo->semestre_id !== (int) $semestre->id) $r->empalme('grupo_periodo', "El grupo {$grupo->nombre} no es del periodo {$semestre->nombre}.");
         if (! $materia->activo) $r->empalme('materia_baja', "La materia {$materia->nombre} está dada de baja.");
-        if (! $docente->activo) $r->empalme('docente_baja', "El docente {$docente->nombre_completo} está dado de baja.");
+        if ($docente && ! $docente->activo) $r->empalme('docente_baja', "El docente {$docente->nombre_completo} está dado de baja.");
         if ($aula && ! $aula->activo) $r->empalme('aula_baja', "El aula {$aula->clave} está dada de baja.");
         if ((int) $materia->semestre !== (int) $grupo->grado) {
             $r->empalme('materia_grado', "{$materia->nombre} es de {$materia->semestre}.º semestre y el grupo {$grupo->nombre} es de {$grupo->grado}.º.");
@@ -84,7 +85,7 @@ class RevisorEmpalmes
             $r->empalme('materia_area', "{$materia->nombre} es solo del área {$materia->area_texto} y el grupo {$grupo->nombre} es de "
                 . ($grupo->area_texto ?? 'ninguna área') . '.');
         }
-        if (! $docente->materias()->whereKey($materia->id)->exists()) {
+        if ($docente && ! $docente->materias()->whereKey($materia->id)->exists()) {
             $r->empalme('perfil', "{$docente->nombre_completo} no tiene {$materia->nombre} en su perfil. Agrégala en Docentes si sí la puede dar.");
         }
 
@@ -109,9 +110,10 @@ class RevisorEmpalmes
         foreach ($mismoDia as $otra) {
             $detalle = "{$otra->materia->nombre} de {$otra->rango}";
             if ((int) $otra->grupo_id === (int) $grupo->id) {
-                $r->empalme('grupo_ocupado', "El grupo {$grupo->nombre} ya tiene {$detalle} con {$otra->docente->nombre_completo}.");
+                $r->empalme('grupo_ocupado', "El grupo {$grupo->nombre} ya tiene {$detalle}"
+                    . ($otra->docente ? " con {$otra->docente->nombre_completo}." : '.'));
             }
-            if ((int) $otra->docente_id === (int) $docente->id) {
+            if ($docente && (int) $otra->docente_id === (int) $docente->id) {
                 $r->empalme('docente_ocupado', "{$docente->nombre_completo} ya da {$detalle} al grupo {$otra->grupo->nombre}.");
             }
             if ($aula && (int) $otra->aula_id === (int) $aula->id) {
@@ -120,8 +122,10 @@ class RevisorEmpalmes
         }
 
         // 5. Disponibilidad del docente: la clase completa debe caber en uno de sus rangos
-        $rangos = Disponibilidad::where('docente_id', $docente->id)->get();
-        if ($rangos->isEmpty()) {
+        $rangos = $docente ? Disponibilidad::where('docente_id', $docente->id)->get() : collect();
+        if (! $docente) {
+            $r->aviso('sin_docente', 'Todavía no tiene docente: se asigna en "Asignar docentes".');
+        } elseif ($rangos->isEmpty()) {
             $r->aviso('sin_disponibilidad', "{$docente->nombre_completo} no ha capturado su disponibilidad; no se pudo comprobar.");
         } else {
             $delDia = $rangos->where('dia', $dia);
@@ -147,10 +151,10 @@ class RevisorEmpalmes
                 . ' y con esta clase pasaría a ' . Hora::duracion($delGrupo + $minutos) . '.');
         }
 
-        $delDocente = Clase::where('semestre_id', $semestre->id)->where('docente_id', $docente->id)
-            ->when($ignorarId, fn ($q) => $q->whereKeyNot($ignorarId))->get()->sum->minutos;
-        $plaza = $docente->horas_plaza * $mph;
-        if ($delDocente + $minutos > $plaza) {
+        $delDocente = $docente ? Clase::where('semestre_id', $semestre->id)->where('docente_id', $docente->id)
+            ->when($ignorarId, fn ($q) => $q->whereKeyNot($ignorarId))->get()->sum->minutos : 0;
+        $plaza = $docente ? $docente->horas_plaza * $mph : PHP_INT_MAX;
+        if ($docente && $delDocente + $minutos > $plaza) {
             $r->empalme('horas_plaza', "{$docente->nombre_completo} tiene plaza de {$docente->horas_plaza} h ("
                 . Hora::duracion($plaza) . ') y ya tiene ' . Hora::duracion($delDocente) . ' asignadas.');
         }
