@@ -68,6 +68,9 @@
             @if ($sinDocente) · {{ $sinDocente }} clases sin docente @endif
         </span>
     </summary>
+    @if ($sinDocente)
+        <p style="margin:.75rem 0 0"><a href="{{ route('horarios.asignar') }}" class="btn btn--primario btn--chico btn--enlace">Asignar docentes ({{ $sinDocente }} horas sin docente)</a></p>
+    @endif
     <form method="POST" action="{{ route('horarios.generar') }}" class="generador__form"
           onsubmit="return !this.rehacer.checked || confirm('Se borrará el horario de los grupos marcados (y sus docentes asignados) para armarlo de nuevo. ¿Continuar?')">
         @csrf

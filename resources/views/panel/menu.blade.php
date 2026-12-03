@@ -5,7 +5,8 @@
     // Cada opción: [texto, nombre de ruta, patrón para resaltar, ícono]
     $gestion = [
         'Horario y calificaciones' => [
-            ['Armar horario', 'horarios.index', 'horarios.*', 'horario'],
+            ['Armar horario', 'horarios.index', ['horarios.index', 'horarios.edit'], 'horario'],
+            ['Asignar docentes', 'horarios.asignar', 'horarios.asignar*', 'docentes'],
             ['Calificaciones', 'calificaciones.index', ['calificaciones.*', 'boletas.*'], 'calificaciones'],
         ],
         'Catálogos de la escuela' => [
