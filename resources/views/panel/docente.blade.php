@@ -19,16 +19,17 @@
 </div>
 
 {{-- Lo que le toca hacer al docente para que la administración pueda asignarle clases --}}
-@if ($docente && ($docente->curp === null || $docente->horas_frente_grupo === null))
+@if ($docente && ($docente->horas_frente_grupo === null || $docente->disponibilidades()->doesntExist()))
     <div class="alerta alerta--aviso">
-        <h3>Completa tus datos</h3>
-        <p style="margin:.2rem 0 0">Captura tu CURP, RFC, formación y cuántas horas das frente a grupo en <a href="{{ route('mis-datos') }}">Mis datos</a>.</p>
+        <h3>Captura tus horas y tu disponibilidad</h3>
+        <p style="margin:.2rem 0 .5rem">Son 3 pasos cortos: cuántas horas das frente a grupo, cuándo puedes dar clase e imprimir el formato para firmar.</p>
+        <a href="{{ route('mi.disponibilidad') }}" class="btn btn--primario btn--chico btn--enlace">Empezar</a>
     </div>
 @endif
-@if ($docente && $docente->disponibilidades()->doesntExist())
+@if ($docente && $docente->curp === null)
     <div class="alerta alerta--aviso">
-        <h3>Captura tu disponibilidad</h3>
-        <p style="margin:.2rem 0 0">Marca en <a href="{{ route('mi.disponibilidad') }}">Mi disponibilidad</a> los días y horas en que puedes dar clase.</p>
+        <h3>Completa tus datos</h3>
+        <p style="margin:.2rem 0 0">Captura tu CURP, RFC, teléfono y formación en <a href="{{ route('mis-datos') }}">Mis datos</a>.</p>
     </div>
 @endif
 

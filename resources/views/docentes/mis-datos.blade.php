@@ -21,29 +21,16 @@
     @csrf
     @method('PUT')
 
-    {{-- Lo que registró la administración: el docente solo lo ve --}}
-    <fieldset class="formulario__grupo">
-        <legend>Mi plaza</legend>
-        <p class="tenue" style="margin:0">
-            Plaza de <strong>{{ $docente->horas_plaza }} h</strong>{{ $docente->categoria ? ' · ' . $docente->categoria : '' }}{{ $docente->sindicato ? ' · ' . $docente->sindicato : '' }}.
-            Si algo está mal, avísale a la administración.
+    {{-- Las horas y la disponibilidad se capturan en "Mi disponibilidad", paso por paso --}}
+    <div class="alerta {{ $docente->horas_frente_grupo === null ? 'alerta--aviso' : 'alerta--ok' }}">
+        <h3>Mis horas: plaza de {{ $docente->horas_plaza }} h{{ $docente->horas_frente_grupo !== null ? " · {$docente->horas_clase} h frente a grupo · {$docente->horas_descarga} h de descarga" : '' }}</h3>
+        <p style="margin:.3rem 0 0">
+            @if ($docente->horas_frente_grupo === null)
+                Todavía no dices cuántas horas das frente a grupo.
+            @endif
+            <a href="{{ route('mi.disponibilidad') }}">Captura o cambia tus horas y tu disponibilidad aquí</a>.
         </p>
-
-        <label for="horas_frente_grupo" class="campo__etiqueta">¿Cuántas horas puedes dar clase frente a grupo?</label>
-        <input id="horas_frente_grupo" name="horas_frente_grupo" type="number" min="0" max="{{ $docente->horas_plaza }}"
-               value="{{ old('horas_frente_grupo', $docente->horas_frente_grupo ?? $docente->horas_plaza) }}"
-               class="campo @error('horas_frente_grupo') campo--error @enderror" style="max-width:8rem" required>
-        <span class="campo__ayuda">
-            El resto de tu plaza es descarga: <strong id="horas-descarga">{{ $docente->horas_descarga }}</strong> h.
-            Ya tienes {{ $asignadas }} h de clase en el horario.
-        </span>
-        @error('horas_frente_grupo') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
-
-        <label for="descarga" class="campo__etiqueta">¿En qué ocupas tus horas de descarga?</label>
-        <input id="descarga" name="descarga" type="text" maxlength="255" placeholder="Ej. Coordinación académica, oficina, actividades administrativas"
-               value="{{ old('descarga', $docente->descarga) }}" class="campo @error('descarga') campo--error @enderror">
-        @error('descarga') <div class="mensaje mensaje--error">{{ $message }}</div> @enderror
-    </fieldset>
+    </div>
 
     <fieldset class="formulario__grupo">
         <legend>Datos personales</legend>
@@ -88,17 +75,4 @@
     </div>
 </form>
 
-@push('scripts')
-<script>
-/* Muestra al momento cuántas horas quedan de descarga */
-(function () {
-    const frente = document.getElementById('horas_frente_grupo');
-    const descarga = document.getElementById('horas-descarga');
-    const plaza = {{ $docente->horas_plaza }};
-    frente.addEventListener('input', function () {
-        descarga.textContent = Math.max(0, plaza - (parseInt(frente.value, 10) || 0));
-    });
-})();
-</script>
-@endpush
 @endsection

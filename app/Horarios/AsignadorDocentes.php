@@ -155,7 +155,12 @@ class AsignadorDocentes
         $hechas = 0;
         $sinCandidato = [];
 
-        foreach ($this->cargas($periodo, $grado, true) as $carga) {
+        // Primero las cargas con menos docentes que pueden: si se dejan al final, alguien más les gana a su docente
+        $cargas = $this->cargas($periodo, $grado, true)
+            ->sortBy(fn ($c) => $this->candidatos($periodo, $c['grupo'], $c['materia'], $c['clases'])->where('puede', true)->count())
+            ->values();
+
+        foreach ($cargas as $carga) {
             $opcion = $this->candidatos($periodo, $carga['grupo'], $carga['materia'], $carga['clases'])->firstWhere('puede', true);
 
             if ($opcion && $this->asignar($carga['clases'], $opcion['docente']) === []) {

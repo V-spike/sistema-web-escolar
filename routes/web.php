@@ -75,6 +75,8 @@ Route::middleware(['auth', 'sin-cache', 'rol:docente'])->prefix('panel')->group(
     Route::post('mi-disponibilidad', [DisponibilidadController::class, 'guardarMia'])->name('mi.disponibilidad.guardar');
     Route::post('mi-disponibilidad/completa', [DisponibilidadController::class, 'completaMia'])->name('mi.disponibilidad.completa');
     Route::delete('mi-disponibilidad/{rango}', [DisponibilidadController::class, 'quitarMia'])->name('mi.disponibilidad.quitar');
+    Route::put('mi-disponibilidad/horas', [DisponibilidadController::class, 'guardarHorasMias'])->name('mi.disponibilidad.horas');
+    Route::put('mi-disponibilidad/semana', [DisponibilidadController::class, 'guardarSemanaMia'])->name('mi.disponibilidad.semana');
     Route::get('mi-disponibilidad/formato', [DisponibilidadController::class, 'formatoMio'])->name('mi.disponibilidad.formato');
 });
 
@@ -141,6 +143,8 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     Route::post('docentes/{docente}/disponibilidad', [DisponibilidadController::class, 'store'])->name('docentes.disponibilidad.guardar');
     Route::post('docentes/{docente}/disponibilidad/completa', [DisponibilidadController::class, 'completa'])->name('docentes.disponibilidad.completa');
     Route::delete('docentes/{docente}/disponibilidad/{rango}', [DisponibilidadController::class, 'destroy'])->name('docentes.disponibilidad.quitar');
+    Route::put('docentes/{docente}/disponibilidad/horas', [DisponibilidadController::class, 'guardarHoras'])->name('docentes.disponibilidad.horas');
+    Route::put('docentes/{docente}/disponibilidad/semana', [DisponibilidadController::class, 'guardarSemana'])->name('docentes.disponibilidad.semana');
     Route::get('docentes/{docente}/disponibilidad/formato', [DisponibilidadController::class, 'formato'])->name('docentes.disponibilidad.formato');
     Route::patch('docentes/{docente}/disponibilidad/cotejar', [DisponibilidadController::class, 'cotejar'])->name('docentes.disponibilidad.cotejar');
 
