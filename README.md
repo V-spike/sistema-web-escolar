@@ -1,6 +1,15 @@
 # Sistema web escolar
 
-Sistema para armar el horario de una escuela sin empalmes. El administrador captura los catálogos (semestres, jornada, materias, aulas, docentes y grupos), acomoda las clases a mano y el sistema le avisa al momento si algo se encima. Docentes y alumnos entran a ver su horario; los docentes capturan calificaciones por parcial y los alumnos ven su boleta.
+Sistema para armar el horario de una escuela sin empalmes, quitándole a la administración el trabajo que el sistema puede hacer solo:
+
+1. **Periodos**: impar (1.º, 3.º y 5.º) y par (2.º, 4.º y 6.º). Al crear uno, sus grupos se arman solos a partir del anterior.
+2. **Plan de estudios**: cada grupo recibe solo las materias de su semestre; 5.º y 6.º además las de su área (Exactas, Biología, Administración o Sociales).
+3. **Generar horario**: un botón pone todas las materias de todos los grupos, con sus horas y aulas, sin empalmes. Una misma materia se reparte en horas distintas entre grupos para que un docente pueda dar varios.
+4. **Asignar docentes** al final: por cada materia solo se puede elegir a quien la tiene en su perfil, está disponible, está libre a esa hora y le alcanzan sus horas frente a grupo. "Sugerir docentes" llena lo que falta.
+5. **El docente** captura sus datos, cuántas horas da frente a grupo (el resto es descarga) y su disponibilidad; imprime el formato, lo firma y la administración lo coteja.
+6. **Materias en R**: el sistema detecta las reprobadas y no deja pasar de 3 en R.
+
+Todo se puede ajustar a mano, y el sistema rechaza cualquier cambio que se empalme explicando la causa.
 
 Hecho con Laravel 13, PHP 8.3 o más nuevo y MySQL. Las vistas son Blade con una sola hoja de estilos (`public/css/estilos.css`), sin Vite ni frameworks de CSS.
 
@@ -19,7 +28,9 @@ php artisan migrate:fresh --seed
 php artisan serve
 ```
 
-Abre http://127.0.0.1:8000. El seeder deja datos de ejemplo: un semestre activo, la jornada con recesos, materias, aulas, 92 docentes, materias de 1.º, 3.º y 5.º (las de 3.º y 5.º son de ejemplo), 13 grupos (1.º A–G, 3.º A–C y 5.º A–C) con 15 alumnos inventados cada uno (menos 1.º G) y calificaciones de ejemplo. 3.º y 5.º traen su horario armado (sin empalmes); 1.º queda vacío para acomodarlo a mano. El seeder tarda cerca de un minuto por el horario.
+Abre http://127.0.0.1:8000. El seeder deja datos de ejemplo: un periodo impar activo, la jornada con recesos, materias, aulas, 92 docentes, materias de 1.º, 3.º y 5.º (las de 3.º y 5.º son de ejemplo, con un bloque por área en 5.º), 14 grupos (1.º A–G, 3.º A–C y 5.º A–D, uno por área) con alumnos inventados y calificaciones de ejemplo. 3.º y 5.º traen su horario generado y con docentes; 1.º queda vacío para generarlo en la demo.
+
+**Si ya tienes la base de datos con datos tuyos**, no uses `migrate:fresh` (borra todo). Corre solo `php artisan migrate`: agrega lo nuevo sin borrar nada.
 
 Los nombres que firman la boleta van en `.env` (`ESCUELA_DIRECTOR` y `ESCUELA_SUBDIRECTOR`).
 
