@@ -6,6 +6,9 @@ use App\Models\Docente;
 use App\Models\Materia;
 use App\Horarios\Guardas;
 use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class DocenteController extends Controller
@@ -85,12 +88,20 @@ class DocenteController extends Controller
             'horas_plaza'      => ['required', 'integer', 'between:1,40'],
             'materias'         => ['nullable', 'array'],
             'materias.*'       => ['exists:materias,id'],
+            'email_acceso'     => ['nullable', 'email', 'max:255', 'unique:users,email'],
+        ], [
+            'email_acceso.unique' => 'Ya hay una cuenta con ese correo.',
         ]);
 
-        $docente = Docente::create(collect($datos)->except('materias')->all());
+        $docente = Docente::create(collect($datos)->except(['materias', 'email_acceso'])->all());
         $docente->materias()->sync($request->input('materias', []));
 
-        return redirect()->route('docentes.index')->with('estado', 'Docente registrado correctamente.');
+        $mensaje = 'Docente registrado.';
+        if (! empty($datos['email_acceso'])) {
+            $mensaje .= ' ' . $this->crearCuenta($docente, $datos['email_acceso']);
+        }
+
+        return redirect()->route('docentes.index')->with('estado', $mensaje);
     }
 
     public function edit(Docente $docente)
@@ -156,6 +167,33 @@ class DocenteController extends Controller
         $docente->usuario?->update(['activo' => $docente->activo]);
 
         return redirect()->route('docentes.index')->with('estado', 'Estado del docente actualizado.');
+    }
+
+    /**
+     * Cuenta del docente con una contraseña al azar que nadie conoce; se le manda el enlace
+     * de "restablecer contraseña" para que él mismo la cree. Así la administración no maneja contraseñas.
+     */
+    private function crearCuenta(Docente $docente, string $correo): string
+    {
+        $cuenta = User::create([
+            'name' => $docente->nombre_completo,
+            'email' => $correo,
+            'password' => Str::random(32),
+            'rol' => 'docente',
+            'activo' => true,
+        ]);
+        $docente->update(['user_id' => $cuenta->id]);
+
+        try {
+            $estado = Password::sendResetLink(['email' => $correo]);
+        } catch (\Throwable $e) {
+            report($e);
+            $estado = null;
+        }
+
+        return $estado === Password::RESET_LINK_SENT
+            ? "Se le envió un correo a {$correo} para crear su contraseña y llenar sus datos."
+            : "Su cuenta es {$correo}. No se pudo enviar el correo: que entre con “¿Olvidaste tu contraseña?”.";
     }
 
     /** CURP y RFC se guardan en mayúsculas aunque se escriban en minúsculas */

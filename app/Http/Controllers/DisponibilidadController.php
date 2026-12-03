@@ -14,10 +14,36 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Disponibilidad del docente como rangos de hora por día (ej. lunes 15:00–19:30).
+ * Corrección del profe: la captura EL DOCENTE desde su cuenta ("Mi disponibilidad");
+ * la administración solo la revisa (y puede corregirla si hace falta).
  * No se acepta un cambio que deje fuera clases que ya tiene en el horario.
  */
 class DisponibilidadController extends Controller
 {
+    // ---------- El docente, con su propia cuenta ----------
+
+    public function mia()
+    {
+        return $this->edit($this->docenteDeLaCuenta());
+    }
+
+    public function guardarMia(Request $request)
+    {
+        return $this->store($request, $this->docenteDeLaCuenta());
+    }
+
+    public function completaMia()
+    {
+        return $this->completa($this->docenteDeLaCuenta());
+    }
+
+    public function quitarMia(Disponibilidad $rango)
+    {
+        return $this->destroy($this->docenteDeLaCuenta(), $rango);
+    }
+
+    // ---------- Administración (y lo que usan las de arriba) ----------
+
     public function edit(Docente $docente)
     {
         $rangos = $docente->disponibilidades()->orderBy('dia')->orderBy('hora_inicio')->get();
@@ -26,6 +52,8 @@ class DisponibilidadController extends Controller
         $semana = (new Semana())->conRangos($rangos, 'Disponible')->conClases($clases, 'docente');
 
         return view('docentes.disponibilidad', [
+            'propia' => $this->esPropia(),
+            'rutas' => $this->rutas($docente),
             'docente' => $docente,
             'rangos' => $rangos,
             'semana' => $semana,
@@ -77,7 +105,7 @@ class DisponibilidadController extends Controller
             }
         });
 
-        return redirect()->route('docentes.disponibilidad', $docente)->with('estado', 'Disponibilidad guardada');
+        return redirect($this->rutas($docente)['ver'])->with('estado', 'Disponibilidad guardada');
     }
 
     /** "Disponible toda la jornada" de lunes a viernes */
@@ -96,7 +124,7 @@ class DisponibilidadController extends Controller
             }
         });
 
-        return redirect()->route('docentes.disponibilidad', $docente)->with('estado', 'Disponible toda la jornada, de lunes a viernes');
+        return redirect($this->rutas($docente)['ver'])->with('estado', 'Disponible toda la jornada, de lunes a viernes');
     }
 
     public function destroy(Docente $docente, Disponibilidad $rango)
@@ -118,6 +146,37 @@ class DisponibilidadController extends Controller
 
         $rango->delete();
 
-        return redirect()->route('docentes.disponibilidad', $docente)->with('estado', 'Rango quitado');
+        return redirect($this->rutas($docente)['ver'])->with('estado', 'Rango quitado');
+    }
+
+    private function esPropia(): bool
+    {
+        return auth()->user()->rol === 'docente';
+    }
+
+    private function docenteDeLaCuenta(): Docente
+    {
+        $docente = auth()->user()->docente;
+        abort_unless($docente, 403, 'Tu cuenta no está ligada a un registro de docente. Pídeselo a la administración.');
+
+        return $docente;
+    }
+
+    /** Las direcciones cambian si es el propio docente o la administración */
+    private function rutas(Docente $docente): array
+    {
+        return $this->esPropia()
+            ? [
+                'ver' => route('mi.disponibilidad'),
+                'guardar' => route('mi.disponibilidad.guardar'),
+                'completa' => route('mi.disponibilidad.completa'),
+                'quitar' => fn ($rango) => route('mi.disponibilidad.quitar', $rango),
+            ]
+            : [
+                'ver' => route('docentes.disponibilidad', $docente),
+                'guardar' => route('docentes.disponibilidad.guardar', $docente),
+                'completa' => route('docentes.disponibilidad.completa', $docente),
+                'quitar' => fn ($rango) => route('docentes.disponibilidad.quitar', [$docente, $rango]),
+            ];
     }
 }

@@ -19,6 +19,7 @@ use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AdministradorController;
 use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\BoletaController;
+use App\Http\Controllers\MisDatosController;
 
 Route::redirect('/', '/login');
 
@@ -63,6 +64,16 @@ Route::middleware(['auth', 'sin-cache', 'rol:docente,administrador,superusuario'
     Route::get('calificaciones', [CalificacionController::class, 'index'])->name('calificaciones.index');
     Route::get('calificaciones/{grupo}/{materia}', [CalificacionController::class, 'capturar'])->name('calificaciones.capturar');
     Route::put('calificaciones/{grupo}/{materia}', [CalificacionController::class, 'guardar'])->name('calificaciones.guardar');
+});
+
+// ---------- El docente captura sus propios datos y su disponibilidad ----------
+Route::middleware(['auth', 'sin-cache', 'rol:docente'])->prefix('panel')->group(function () {
+    Route::get('mis-datos', [MisDatosController::class, 'edit'])->name('mis-datos');
+    Route::put('mis-datos', [MisDatosController::class, 'update'])->name('mis-datos.guardar');
+    Route::get('mi-disponibilidad', [DisponibilidadController::class, 'mia'])->name('mi.disponibilidad');
+    Route::post('mi-disponibilidad', [DisponibilidadController::class, 'guardarMia'])->name('mi.disponibilidad.guardar');
+    Route::post('mi-disponibilidad/completa', [DisponibilidadController::class, 'completaMia'])->name('mi.disponibilidad.completa');
+    Route::delete('mi-disponibilidad/{rango}', [DisponibilidadController::class, 'quitarMia'])->name('mi.disponibilidad.quitar');
 });
 
 // ---------- El alumno ve sus calificaciones ----------
