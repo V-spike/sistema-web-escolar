@@ -31,6 +31,27 @@
     <p class="tenue">La disponibilidad la captura el docente desde su cuenta. Aquí la revisas y, si hace falta, la corriges.</p>
 @endif
 
+{{-- Formato firmado: el docente lo imprime y firma; la administración lo coteja --}}
+<div @class(['alerta', 'alerta--ok' => $docente->disponibilidad_cotejada_at, 'alerta--aviso' => ! $docente->disponibilidad_cotejada_at])>
+    @if ($docente->disponibilidad_cotejada_at)
+        <h3>Cotejada con el formato firmado el {{ $docente->disponibilidad_cotejada_at->format('d/m/Y') }}</h3>
+    @else
+        <h3>{{ $rangos->isEmpty() ? 'Falta capturar la disponibilidad' : 'Falta entregar el formato firmado y que la administración lo coteje' }}</h3>
+    @endif
+    <div class="barra-catalogo__acciones" style="margin-top:.5rem">
+        <a href="{{ $propia ? route('mi.disponibilidad.formato') : route('docentes.disponibilidad.formato', $docente) }}"
+           class="btn btn--secundario btn--chico btn--enlace">Imprimir formato para firmar</a>
+        @if (! $propia && $rangos->isNotEmpty() && ! $docente->disponibilidad_cotejada_at)
+            <form method="POST" action="{{ route('docentes.disponibilidad.cotejar', $docente) }}"
+                  onsubmit="return confirm('¿Ya revisaste que el formato firmado coincide con lo capturado?')">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn btn--primario btn--chico">Marcar como cotejada</button>
+            </form>
+        @endif
+    </div>
+</div>
+
 <div class="rejilla-2">
     <div class="panel">
         <h2>Semana</h2>

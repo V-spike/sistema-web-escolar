@@ -29,6 +29,8 @@ class Docente extends Model
         'horas_plaza',
         'horas_frente_grupo',
         'descarga',
+        'disponibilidad_cotejada_at',
+        'cotejada_por',
         'activo',
     ];
 
@@ -38,6 +40,7 @@ class Docente extends Model
             'activo' => 'boolean',
             'horas_plaza' => 'integer',
             'horas_frente_grupo' => 'integer',
+            'disponibilidad_cotejada_at' => 'datetime',
         ];
     }
 
@@ -74,6 +77,25 @@ class Docente extends Model
     public function getHorasDescargaAttribute(): int
     {
         return max(0, $this->horas_plaza - $this->horas_clase);
+    }
+
+    /** sin_capturar, por_cotejar o cotejada (para la lista de docentes) */
+    public function getEstadoDisponibilidadAttribute(): string
+    {
+        $tiene = $this->disponibilidades_count ?? $this->disponibilidades()->count();
+        if (! $tiene) {
+            return 'sin_capturar';
+        }
+
+        return $this->disponibilidad_cotejada_at ? 'cotejada' : 'por_cotejar';
+    }
+
+    /** Si el docente cambia algo de lo que firmó, la administración lo vuelve a cotejar */
+    public function quitarCotejo(): void
+    {
+        if ($this->disponibilidad_cotejada_at) {
+            $this->update(['disponibilidad_cotejada_at' => null, 'cotejada_por' => null]);
+        }
     }
 
     /** "Acosta Rebolledo Isaí Rubén" */

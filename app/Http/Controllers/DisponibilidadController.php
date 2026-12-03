@@ -105,6 +105,8 @@ class DisponibilidadController extends Controller
             }
         });
 
+        $docente->quitarCotejo();
+
         return redirect($this->rutas($docente)['ver'])->with('estado', 'Disponibilidad guardada');
     }
 
@@ -123,6 +125,8 @@ class DisponibilidadController extends Controller
                 ]);
             }
         });
+
+        $docente->quitarCotejo();
 
         return redirect($this->rutas($docente)['ver'])->with('estado', 'Disponible toda la jornada, de lunes a viernes');
     }
@@ -145,8 +149,50 @@ class DisponibilidadController extends Controller
         }
 
         $rango->delete();
+        $docente->quitarCotejo();
 
         return redirect($this->rutas($docente)['ver'])->with('estado', 'Rango quitado');
+    }
+
+    /**
+     * Formato para imprimir y firmar: datos del docente, sus horas y en qué horas puede dar clase.
+     */
+    public function formato(Docente $docente)
+    {
+        $rangos = $docente->disponibilidades()->orderBy('dia')->orderBy('hora_inicio')->get();
+        $espacios = \App\Horarios\Espacios::delDia();
+
+        // [espacio][dia] = true si la hora clase completa cabe en un rango disponible
+        $tabla = [];
+        foreach ($espacios as $e => $espacio) {
+            foreach (array_keys(config('escolar.dias')) as $dia) {
+                $tabla[$e][$dia] = $rangos->contains(fn ($r) => $r->dia === $dia && $r->inicio <= $espacio['inicio'] && $r->fin >= $espacio['fin']);
+            }
+        }
+
+        return view('docentes.formato-disponibilidad', [
+            'docente' => $docente->load('materias'),
+            'rangos' => $rangos,
+            'espacios' => $espacios,
+            'tabla' => $tabla,
+            'periodo' => \App\Models\Semestre::activo(),
+            'propia' => $this->esPropia(),
+        ]);
+    }
+
+    public function formatoMio()
+    {
+        return $this->formato($this->docenteDeLaCuenta());
+    }
+
+    /** La administración ya revisó el formato firmado contra lo capturado */
+    public function cotejar(Docente $docente)
+    {
+        abort_if($docente->disponibilidades()->doesntExist(), 422, 'No hay disponibilidad capturada que cotejar.');
+
+        $docente->update(['disponibilidad_cotejada_at' => now(), 'cotejada_por' => auth()->id()]);
+
+        return redirect()->route('docentes.disponibilidad', $docente)->with('estado', 'Disponibilidad marcada como cotejada con el formato firmado.');
     }
 
     private function esPropia(): bool
