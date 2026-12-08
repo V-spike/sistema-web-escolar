@@ -46,7 +46,7 @@ Todos usan la contraseña `Escolar2026`.
 |---|---|---|
 | superusuario@escolar.test | Superusuario | Todo, más el alta de administradores |
 | administrador@escolar.test | Administrador | Catálogos, horario, calificaciones y boletas |
-| docente@escolar.test | Docente | Su horario y la captura de calificaciones (es D-001: da Humanidades en 3.º y 5.º) |
+| docente@escolar.test | Docente | Su horario, Mi disponibilidad (3 pasos; queda sin capturar para la demo), Mis datos y la captura de calificaciones (es D-001: da Humanidades en 3.º y 5.º) |
 | alumno@escolar.test | Alumno | Su horario y su boleta (1.º A) |
 | alumno.a01@escolar.test … alumno.f15@escolar.test (1.º), alumno.3a01@… y alumno.5a01@… (3.º y 5.º) | Alumno | 15 alumnos inventados por grupo, con calificaciones de ejemplo |
 | baja@escolar.test | Alumno dado de baja | No puede entrar |
@@ -67,6 +67,10 @@ app/
   Http/Middleware/    VerificarRol (quién entra a cada ruta), CuentaActiva, SinCache
   Models/             Tablas de la base de datos
   Horarios/           La lógica del horario
+    GeneradorHorario.php  Arma solo el horario de los grupos (materias, horas y aulas) sin empalmes
+    AsignadorDocentes.php Dice qué docentes pueden dar cada materia y sugiere uno
+    Espacios.php          Las horas clase del día, saltando los recesos
+    Aulas.php             Elige un aula libre para cada clase
     RevisorEmpalmes.php   Revisa si una clase se encima con algo y explica la causa
     Guardas.php           Impide bajas o cambios que dejarían clases sin sentido
     Semana.php            Arma la cuadrícula de la semana para las vistas
@@ -74,7 +78,7 @@ app/
   Calificaciones/     La boleta
     Boleta.php            Arma la boleta de un alumno: parciales, promedios y calificación final
     Letra.php             Escribe la calificación con letra (8.5 → OCHO PUNTO CINCO)
-config/escolar.php    Datos fijos (nombres de los días)
+config/escolar.php    Datos fijos (días, áreas de 5.º y 6.º, calificación aprobatoria, máximo de materias en R)
 database/
   migrations/         Estructura de las tablas
   seeders/            Datos de ejemplo
