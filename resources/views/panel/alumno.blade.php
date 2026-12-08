@@ -15,6 +15,15 @@
     <button type="button" class="btn btn--secundario btn--chico no-imprimir" onclick="window.print()">Imprimir</button>
 </div>
 
+{{-- Lo que le toca hacer al alumno: capturar sus datos y entregar su formato firmado --}}
+@if (! auth()->user()->datosAlumno)
+    <div class="alerta alerta--aviso">
+        <h3>Captura tus datos</h3>
+        <p style="margin:.2rem 0 .5rem">Llénalos, declara que son verídicos e imprime tu formato para firmarlo y entregarlo en la dirección.</p>
+        <a href="{{ route('alumno.mis-datos') }}" class="btn btn--primario btn--chico btn--enlace">Capturar mis datos</a>
+    </div>
+@endif
+
 @if (! $grupo)
     <div class="mensaje mensaje--aviso">Todavía no tienes grupo asignado. Pídeselo a la administración escolar.</div>
 @elseif ($clases->isEmpty())

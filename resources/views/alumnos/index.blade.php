@@ -24,7 +24,7 @@
 
 <div class="tabla-contenedor">
     <table class="tabla-catalogo">
-        <thead><tr><th>Matrícula</th><th>Nombre</th><th>Correo</th><th>Grupo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Matrícula</th><th>Nombre</th><th>Correo</th><th>Grupo</th><th>Sus datos</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
         @forelse ($alumnos as $alumno)
             <tr @class(['tabla-catalogo__fila--baja' => ! $alumno->activo])>
@@ -32,9 +32,16 @@
                 <td>{{ $alumno->name }}</td>
                 <td>{{ $alumno->email }}</td>
                 <td>{{ $alumno->grupo?->nombre ?? 'Sin grupo' }}</td>
+                @php $estadoDatos = \App\Models\DatosAlumno::estadoDe($alumno); @endphp
+                <td><span @class(['etiqueta',
+                        'etiqueta--activa' => $estadoDatos === 'Cotejado',
+                        'etiqueta--aviso' => $estadoDatos === 'Con diferencias',
+                        'etiqueta--info' => $estadoDatos === 'Por cotejar',
+                        'etiqueta--baja' => $estadoDatos === 'Sin capturar'])>{{ $estadoDatos }}</span></td>
                 <td><span @class(['etiqueta', 'etiqueta--activa' => $alumno->activo, 'etiqueta--baja' => ! $alumno->activo])>{{ $alumno->activo ? 'Activo' : 'Baja' }}</span></td>
                 <td class="tabla-catalogo__acciones">
                     <a href="{{ route('alumnos.edit', $alumno) }}" class="btn btn--secundario btn--chico btn--enlace">Editar</a>
+                    <a href="{{ route('alumnos.datos', $alumno) }}" class="btn btn--secundario btn--chico btn--enlace">Cotejar datos</a>
                     <a href="{{ route('boletas.alumno', $alumno) }}" class="btn btn--secundario btn--chico btn--enlace">Boleta</a>
                     <form method="POST" action="{{ route('alumnos.estado', $alumno) }}" onsubmit="return confirm('¿Seguro que quieres cambiar el estado de este alumno?')">
                         @csrf
@@ -44,7 +51,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="6">No hay alumnos{{ $grupoId ? ' en ese grupo' : '' }}. Registra el primero con “Nuevo alumno”.</td></tr>
+            <tr><td colspan="7">No hay alumnos{{ $grupoId ? ' en ese grupo' : '' }}. Registra el primero con “Nuevo alumno”.</td></tr>
         @endforelse
         </tbody>
     </table>

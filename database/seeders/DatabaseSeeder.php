@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         // Ni el horario ni las calificaciones de ejemplo se cargan en las pruebas automáticas.
         if (! app()->runningUnitTests()) {
             $this->call(DocentesCapturaronSeeder::class);   // como si los docentes ya hubieran hecho sus 3 pasos
+            $this->call(AlumnosCapturaronSeeder::class);    // como si casi todos los alumnos ya hubieran capturado sus datos
             $this->call(HorarioTerceroQuintoSeeder::class);
             $this->call(CalificacionesDemoSeeder::class);
         }

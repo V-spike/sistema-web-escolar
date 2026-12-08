@@ -20,6 +20,7 @@ use App\Http\Controllers\AdministradorController;
 use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\BoletaController;
 use App\Http\Controllers\MisDatosController;
+use App\Http\Controllers\MisDatosAlumnoController;
 use App\Http\Controllers\MateriasRController;
 
 Route::redirect('/', '/login');
@@ -83,6 +84,10 @@ Route::middleware(['auth', 'sin-cache', 'rol:docente'])->prefix('panel')->group(
 // ---------- El alumno ve sus calificaciones ----------
 Route::middleware(['auth', 'sin-cache', 'rol:alumno'])->prefix('panel')->group(function () {
     Route::get('mis-calificaciones', [BoletaController::class, 'misCalificaciones'])->name('calificaciones.mias');
+    // El alumno captura sus datos, acepta que son verídicos e imprime su formato para firmar
+    Route::get('mis-datos-alumno', [MisDatosAlumnoController::class, 'edit'])->name('alumno.mis-datos');
+    Route::put('mis-datos-alumno', [MisDatosAlumnoController::class, 'update'])->name('alumno.mis-datos.guardar');
+    Route::get('mis-datos-alumno/formato', [MisDatosAlumnoController::class, 'formatoMio'])->name('alumno.formato');
 });
 
 // ---------- Administrador y superusuario ----------
@@ -155,4 +160,8 @@ Route::middleware(['auth', 'sin-cache', 'rol:administrador,superusuario'])->pref
     // Alumnos
     Route::resource('alumnos', AlumnoController::class)->except(['show', 'destroy']);
     Route::patch('alumnos/{alumno}/estado', [AlumnoController::class, 'cambiarEstado'])->name('alumnos.estado');
+    // Cotejo de los datos que capturó el alumno
+    Route::get('alumnos/{alumno}/datos', [AlumnoController::class, 'datos'])->name('alumnos.datos');
+    Route::get('alumnos/{alumno}/formato', [AlumnoController::class, 'formato'])->name('alumnos.formato');
+    Route::patch('alumnos/{alumno}/cotejar', [AlumnoController::class, 'cotejar'])->name('alumnos.cotejar');
 });
