@@ -543,15 +543,15 @@ a.bloque:hover { background: #E2E8F0; box-shadow: 0 2px 8px rgba(31, 57, 90, .12
 .formato-disponibilidad__fecha { text-align: right; color: var(--texto-suave); margin-top: 1rem; }
 
 /* ---------- Disponibilidad del docente por pasos ---------- */
-.pasos { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
-.pasos__paso > a, .pasos__paso > span { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); color: var(--texto-suave); text-decoration: none; font-size: .85rem; height: 100%; }
-.pasos__paso > a:hover { border-color: var(--primario-borde); color: var(--texto); }
-.pasos__numero { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--gris-claro); font-weight: 600; font-size: .8rem; }
-.pasos__paso--actual > span { border-color: var(--primario); color: var(--texto); font-weight: 600; box-shadow: 0 0 0 1px var(--primario); }
-.pasos__paso--actual .pasos__numero { background: var(--primario); color: #fff; }
-.pasos__paso--hecho .pasos__numero { background: var(--acento-suave); color: var(--acento-oscuro); }
+.barra-pasos { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.barra-pasos__paso > a, .barra-pasos__paso > span { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); color: var(--texto-suave); text-decoration: none; font-size: .85rem; height: 100%; }
+.barra-pasos__paso > a:hover { border-color: var(--primario-borde); color: var(--texto); }
+.barra-pasos__numero { flex: none; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--gris-claro); font-weight: 600; font-size: .8rem; }
+.barra-pasos__paso--actual > span { border-color: var(--primario); color: var(--texto); font-weight: 600; box-shadow: 0 0 0 1px var(--primario); }
+.barra-pasos__paso--actual .barra-pasos__numero { background: var(--primario); color: #fff; }
+.barra-pasos__paso--hecho .barra-pasos__numero { background: var(--acento-suave); color: var(--acento-oscuro); }
 
-.paso { max-width: 860px; }
+.paso-disponibilidad { max-width: 860px; }
 .campo--grande { font-size: 1.1rem; max-width: 9rem; }
 
 .reparto { margin: 1rem 0; }
@@ -597,7 +597,7 @@ a.bloque:hover { background: #E2E8F0; box-shadow: 0 2px 8px rgba(31, 57, 90, .12
 .lista-pasos li { margin: .25rem 0; }
 
 @media (max-width: 720px) {
-    .pasos { grid-template-columns: 1fr; }
+    .barra-pasos { grid-template-columns: 1fr; }
     .cuadricula { border-spacing: 2px; }
     .cuadricula__hora { width: 3.2rem; }
     .cuadricula__hasta { display: none; }

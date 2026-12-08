@@ -34,14 +34,14 @@
 </div>
 
 {{-- Los 3 pasos: se puede regresar a uno ya hecho --}}
-<ol class="pasos">
+<ol class="barra-pasos">
     @foreach ($nombresPasos as $n => $nombre)
         @php $alcanzable = $n === 1 || $horasListas; @endphp
-        <li @class(['pasos__paso', 'pasos__paso--actual' => $paso === $n, 'pasos__paso--hecho' => $hecho[$n] && $paso !== $n])>
+        <li @class(['barra-pasos__paso', 'barra-pasos__paso--actual' => $paso === $n, 'barra-pasos__paso--hecho' => $hecho[$n] && $paso !== $n])>
             @if ($alcanzable && $paso !== $n)
-                <a href="{{ $verPaso($n) }}"><span class="pasos__numero">{{ $hecho[$n] ? '✓' : $n }}</span> {{ $nombre }}</a>
+                <a href="{{ $verPaso($n) }}"><span class="barra-pasos__numero">{{ $hecho[$n] ? '✓' : $n }}</span> {{ $nombre }}</a>
             @else
-                <span><span class="pasos__numero">{{ $hecho[$n] && $paso !== $n ? '✓' : $n }}</span> {{ $nombre }}</span>
+                <span><span class="barra-pasos__numero">{{ $hecho[$n] && $paso !== $n ? '✓' : $n }}</span> {{ $nombre }}</span>
             @endif
         </li>
     @endforeach
@@ -49,7 +49,7 @@
 
 {{-- ================= Paso 1: horas ================= --}}
 @if ($paso === 1)
-<form method="POST" action="{{ $rutas['horas'] }}" class="panel paso">
+<form method="POST" action="{{ $rutas['horas'] }}" class="panel paso-disponibilidad">
     @csrf
     @method('PUT')
     <h2>Paso 1 · {{ $propia ? 'Tus' : 'Sus' }} horas a la semana</h2>
@@ -137,7 +137,7 @@
 
 {{-- ================= Paso 2: tocar las horas disponibles ================= --}}
 @if ($paso === 2)
-<form method="POST" action="{{ $rutas['semana'] }}" class="panel paso" id="form-semana">
+<form method="POST" action="{{ $rutas['semana'] }}" class="panel paso-disponibilidad" id="form-semana">
     @csrf
     @method('PUT')
     <h2>Paso 2 · ¿Cuándo puede{{ $propia ? 's' : '' }} dar clase?</h2>
@@ -253,7 +253,7 @@
 
 {{-- ================= Paso 3: imprimir, firmar, entregar ================= --}}
 @if ($paso === 3)
-<div class="panel paso">
+<div class="panel paso-disponibilidad">
     <h2>Paso 3 · Imprimir, firmar y entregar</h2>
 
     <dl class="resumen-horas">
