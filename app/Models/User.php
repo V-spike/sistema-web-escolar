@@ -44,4 +44,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Docente::class, 'user_id');
     }
+
+    /** Los datos que el alumno capturó de sí mismo (solo rol alumno). */
+    public function datosAlumno(): HasOne
+    {
+        return $this->hasOne(DatosAlumno::class, 'user_id');
+    }
 }

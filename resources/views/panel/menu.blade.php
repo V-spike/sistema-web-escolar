@@ -30,7 +30,10 @@
             ['Mi disponibilidad', 'mi.disponibilidad', 'mi.disponibilidad*', 'jornada'],
             ['Mis datos', 'mis-datos', 'mis-datos*', 'docentes'],
         ]],
-        'alumno' => ['Mi escuela' => [['Mis calificaciones', 'calificaciones.mias', 'calificaciones.mias', 'calificaciones']]],
+        'alumno' => ['Mi escuela' => [
+            ['Mis calificaciones', 'calificaciones.mias', 'calificaciones.mias', 'calificaciones'],
+            ['Mis datos', 'alumno.mis-datos', 'alumno.*', 'alumnos'],
+        ]],
         default => [],
     };
 

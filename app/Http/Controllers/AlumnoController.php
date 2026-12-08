@@ -18,7 +18,7 @@ class AlumnoController extends Controller
     {
         $grupoId = $request->integer('grupo') ?: null;
 
-        $alumnos = User::with('grupo')->where('rol', 'alumno')
+        $alumnos = User::with(['grupo', 'datosAlumno'])->where('rol', 'alumno')
             ->when($grupoId, fn ($q) => $q->where('grupo_id', $grupoId))
             ->orderByDesc('activo')->orderBy('name')->get();
 
@@ -80,6 +80,41 @@ class AlumnoController extends Controller
 
         return redirect()->route('alumnos.index')
             ->with('estado', $alumno->activo ? 'Alumno reactivado' : 'Alumno dado de baja');
+    }
+
+    /**
+     * Cotejo: lo que capturó el alumno frente a lo que dio de alta la administración.
+     * Las diferencias (nombre, CURP, área en 5.º y 6.º) salen marcadas.
+     */
+    public function datos(User $alumno)
+    {
+        abort_unless($alumno->rol === 'alumno', 404);
+        $alumno->load('grupo', 'datosAlumno.cotejador');
+
+        return view('alumnos.cotejo', [
+            'alumno' => $alumno,
+            'datos' => $alumno->datosAlumno,
+            'cotejo' => $alumno->datosAlumno?->cotejo() ?? [],
+        ]);
+    }
+
+    public function formato(User $alumno)
+    {
+        abort_unless($alumno->rol === 'alumno', 404);
+
+        return MisDatosAlumnoController::formato($alumno);
+    }
+
+    /** La administración ya revisó el formato firmado contra lo capturado */
+    public function cotejar(User $alumno)
+    {
+        abort_unless($alumno->rol === 'alumno', 404);
+        $datos = $alumno->datosAlumno;
+        abort_unless($datos, 422, 'El alumno todavía no captura sus datos.');
+
+        $datos->update(['cotejado_at' => now(), 'cotejado_por' => auth()->id()]);
+
+        return redirect()->route('alumnos.datos', $alumno)->with('estado', 'Datos del alumno marcados como cotejados con el formato firmado.');
     }
 
     /** "aoda110616..." → "AODA110616..."; vacía → null */
