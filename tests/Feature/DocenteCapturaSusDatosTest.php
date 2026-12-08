@@ -28,33 +28,19 @@ class DocenteCapturaSusDatosTest extends TestCase
     {
         return $cambios + [
             'curp' => 'aere800101hvzcbs09', 'rfc' => 'AERE800101AB1', 'telefono' => '2281234567',
-            'licenciatura' => 'Derecho', 'horas_frente_grupo' => 30, 'descarga' => 'Coordinación académica',
+            'licenciatura' => 'Derecho',
         ];
     }
 
     public function test_el_docente_ve_y_guarda_sus_datos(): void
     {
-        $this->actingAs($this->cuentaDocente())->get('/panel/mis-datos')->assertOk()->assertSee('frente a grupo');
+        $this->actingAs($this->cuentaDocente())->get('/panel/mis-datos')->assertOk()->assertSee('Mis horas');
 
         $this->actingAs($this->cuentaDocente())->put('/panel/mis-datos', $this->datos())
             ->assertRedirect('/panel/mis-datos')->assertSessionHasNoErrors();
 
         $docente = $this->cuentaDocente()->docente->fresh();
         $this->assertSame('AERE800101HVZCBS09', $docente->curp);
-        $this->assertSame(30, $docente->horas_clase);
-        $this->assertSame(10, $docente->horas_descarga);   // plaza de 40
-    }
-
-    public function test_si_tiene_descarga_debe_decir_en_que(): void
-    {
-        $this->actingAs($this->cuentaDocente())->put('/panel/mis-datos', $this->datos(['descarga' => '']))
-            ->assertSessionHasErrors('descarga');
-    }
-
-    public function test_no_puede_dar_mas_horas_que_su_plaza(): void
-    {
-        $this->actingAs($this->cuentaDocente())->put('/panel/mis-datos', $this->datos(['horas_frente_grupo' => 41]))
-            ->assertSessionHasErrors('horas_frente_grupo');
     }
 
     public function test_el_docente_captura_su_propia_disponibilidad(): void

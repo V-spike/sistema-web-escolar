@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Horarios\Espacios;
 use App\Horarios\Hora;
 use App\Horarios\Semana;
 use App\Models\Clase;
@@ -10,6 +11,7 @@ use App\Models\Docente;
 use App\Models\Jornada;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -22,9 +24,9 @@ class DisponibilidadController extends Controller
 {
     // ---------- El docente, con su propia cuenta ----------
 
-    public function mia()
+    public function mia(Request $request)
     {
-        return $this->edit($this->docenteDeLaCuenta());
+        return $this->edit($request, $this->docenteDeLaCuenta());
     }
 
     public function guardarMia(Request $request)
@@ -42,23 +44,171 @@ class DisponibilidadController extends Controller
         return $this->destroy($this->docenteDeLaCuenta(), $rango);
     }
 
+    public function guardarHorasMias(Request $request)
+    {
+        return $this->guardarHoras($request, $this->docenteDeLaCuenta());
+    }
+
+    public function guardarSemanaMia(Request $request)
+    {
+        return $this->guardarSemana($request, $this->docenteDeLaCuenta());
+    }
+
     // ---------- Administración (y lo que usan las de arriba) ----------
 
-    public function edit(Docente $docente)
+    /**
+     * Pantalla por pasos (pensada para docentes con cualquier experiencia en computadora):
+     *   1) Tus horas: plaza y cuántas das frente a grupo (el resto es descarga).
+     *   2) Toca en la semana las horas en que sí puedes dar clase.
+     *   3) Imprime el formato, fírmalo y entrégalo para que lo cotejen.
+     */
+    public function edit(Request $request, Docente $docente)
     {
         $rangos = $docente->disponibilidades()->orderBy('dia')->orderBy('hora_inicio')->get();
-        $clases = Clase::with(['grupo', 'materia', 'docente', 'aula'])->where('docente_id', $docente->id)->get();
+        $clases = Clase::with(['grupo', 'materia'])->where('docente_id', $docente->id)->get();
+        $espacios = Espacios::delDia();
+        $dias = array_keys(config('escolar.dias'));
 
-        $semana = (new Semana())->conRangos($rangos, 'Disponible')->conClases($clases, 'docente');
+        // Cada cuadro de la semana: ¿está marcado? ¿ya tiene una clase ahí (no se puede quitar)?
+        $marcados = [];
+        $ocupados = [];
+        foreach ($espacios as $e => $espacio) {
+            foreach ($dias as $dia) {
+                $marcados[$dia][$e] = $rangos->contains(fn ($r) => $r->dia === $dia && $r->inicio <= $espacio['inicio'] && $r->fin >= $espacio['fin']);
+                $clase = $clases->first(fn ($c) => $c->dia === $dia && $c->inicio < $espacio['fin'] && $c->fin > $espacio['inicio']);
+                $ocupados[$dia][$e] = $clase ? $clase->grupo->nombre . ' · ' . ($clase->materia->clave_corta ?: $clase->materia->nombre) : null;
+            }
+        }
+
+        $horasListas = $docente->horas_frente_grupo !== null;
+        $marcadas = collect($marcados)->flatten()->filter()->count();
+        $semanaLista = $horasListas && $marcadas > 0 && $marcadas >= $docente->horas_clase;
+
+        // Abre en el primer paso que falte, salvo que pidan otro
+        $paso = (int) $request->query('paso', ! $horasListas ? 1 : (! $semanaLista ? 2 : 3));
+        $paso = in_array($paso, [1, 2, 3]) ? $paso : 1;
+        if ($paso > 1 && ! $horasListas) {
+            $paso = 1;   // sin sus horas no se puede saber cuánto marcar
+        }
 
         return view('docentes.disponibilidad', [
             'propia' => $this->esPropia(),
             'rutas' => $this->rutas($docente),
             'docente' => $docente,
-            'rangos' => $rangos,
-            'semana' => $semana,
-            'jornada' => Jornada::actual(),
+            'paso' => $paso,
+            'horasListas' => $horasListas,
+            'semanaLista' => $semanaLista,
+            'espacios' => $espacios,
+            'marcados' => $marcados,
+            'ocupados' => $ocupados,
+            'marcadas' => $marcadas,
+            'asignadas' => $this->horasAsignadas($clases),
         ]);
+    }
+
+    /** Paso 1: plaza y horas frente a grupo (el resto es descarga) */
+    public function guardarHoras(Request $request, Docente $docente)
+    {
+        $plaza = (int) $request->input('horas_plaza');
+
+        $datos = $request->validate([
+            'horas_plaza' => ['required', 'integer', 'between:1,40'],
+            'horas_frente_grupo' => ['required', 'integer', 'min:0', 'max:' . max(0, $plaza)],
+            'descarga' => [
+                Rule::requiredIf(fn () => (int) $request->input('horas_frente_grupo') < $plaza),
+                'nullable', 'string', 'max:255',
+            ],
+        ], [
+            'horas_plaza.between' => 'Una plaza va de 1 a 40 horas.',
+            'horas_frente_grupo.max' => 'Las horas frente a grupo no pueden ser más que tu plaza.',
+            'descarga.required' => 'Escribe en qué ocupas tus horas de descarga (por ejemplo: oficina, coordinación, actividades administrativas).',
+        ], [
+            'horas_plaza' => 'horas de plaza',
+            'horas_frente_grupo' => 'horas frente a grupo',
+        ]);
+
+        // No puede quedar con menos horas de las que ya tiene en el horario
+        $asignadas = $this->horasAsignadas(Clase::where('docente_id', $docente->id)->get());
+        if ($datos['horas_frente_grupo'] < $asignadas) {
+            throw ValidationException::withMessages([
+                'horas_frente_grupo' => "Ya tiene {$asignadas} h de clase en el horario. Primero hay que quitarle clases.",
+            ]);
+        }
+
+        if ((int) $datos['horas_frente_grupo'] === (int) $datos['horas_plaza']) {
+            $datos['descarga'] = null;
+        }
+
+        $docente->fill($datos);
+        if ($docente->isDirty()) {
+            $docente->save();
+            $docente->quitarCotejo();   // sus horas salen en el formato firmado
+        }
+
+        return redirect($this->rutas($docente)['ver'] . '?paso=2')->with('estado', 'Tus horas quedaron guardadas. Ahora marca cuándo puedes dar clase.');
+    }
+
+    /**
+     * Paso 2: los cuadros marcados de la semana (espacios[dia][] = número de hora clase).
+     * Reemplaza la disponibilidad: las horas seguidas de un día se guardan como un solo rango.
+     */
+    public function guardarSemana(Request $request, Docente $docente)
+    {
+        $espacios = Espacios::delDia();
+        $dias = array_keys(config('escolar.dias'));
+
+        $request->validate([
+            'espacios' => ['nullable', 'array'],
+            'espacios.*' => ['array'],
+            'espacios.*.*' => ['integer', 'min:0', 'max:' . (count($espacios) - 1)],
+        ]);
+
+        // [dia => [índices ordenados]]
+        $elegidos = [];
+        foreach ($dias as $dia) {
+            $lista = array_map('intval', (array) $request->input("espacios.$dia", []));
+            sort($lista);
+            $elegidos[$dia] = array_values(array_unique($lista));
+        }
+
+        $total = array_sum(array_map('count', $elegidos));
+        $necesita = $docente->horas_frente_grupo ?? 0;
+        if ($total === 0 || $total < $necesita) {
+            throw ValidationException::withMessages([
+                'espacios' => "Marcaste {$total} h, pero das {$necesita} h frente a grupo. Marca al menos {$necesita} h para que te puedan acomodar tus clases.",
+            ]);
+        }
+
+        $rangos = Espacios::aRangos($elegidos, $espacios);
+
+        // Las clases que ya tiene deben quedar dentro de lo marcado
+        $sinLugar = Clase::with(['grupo', 'materia'])->where('docente_id', $docente->id)->get()
+            ->filter(fn ($c) => ! collect($rangos)->contains(fn ($r) => $r[0] === $c->dia && $r[1] <= $c->inicio && $r[2] >= $c->fin));
+        if ($sinLugar->isNotEmpty()) {
+            $detalle = $sinLugar->map(fn ($c) => config('escolar.dias')[$c->dia] . " {$c->rango} ({$c->grupo->nombre} {$c->materia->nombre})")->join('; ');
+            throw ValidationException::withMessages([
+                'espacios' => "No puedes quitar horas en las que ya tienes clase: {$detalle}.",
+            ]);
+        }
+
+        $antes = $docente->disponibilidades()->orderBy('dia')->orderBy('hora_inicio')->get()
+            ->map(fn ($r) => [$r->dia, $r->inicio, $r->fin])->all();
+
+        if ($antes != $rangos) {
+            DB::transaction(function () use ($docente, $rangos) {
+                $docente->disponibilidades()->delete();
+                foreach ($rangos as [$dia, $inicio, $fin]) {
+                    $docente->disponibilidades()->create([
+                        'dia' => $dia,
+                        'hora_inicio' => Hora::aTexto($inicio),
+                        'hora_fin' => Hora::aTexto($fin),
+                    ]);
+                }
+            });
+            $docente->quitarCotejo();
+        }
+
+        return redirect($this->rutas($docente)['ver'] . '?paso=3')->with('estado', "Disponibilidad guardada: {$total} h a la semana.");
     }
 
     public function store(Request $request, Docente $docente)
@@ -195,6 +345,12 @@ class DisponibilidadController extends Controller
         return redirect()->route('docentes.disponibilidad', $docente)->with('estado', 'Disponibilidad marcada como cotejada con el formato firmado.');
     }
 
+    /** Horas clase que ya tiene en el horario (pueden ser de distinta duración si se acomodaron a mano) */
+    private function horasAsignadas($clases): float
+    {
+        return round($clases->sum->minutos / max(1, Jornada::actual()->minutos_por_hora), 1);
+    }
+
     private function esPropia(): bool
     {
         return auth()->user()->rol === 'docente';
@@ -217,12 +373,18 @@ class DisponibilidadController extends Controller
                 'guardar' => route('mi.disponibilidad.guardar'),
                 'completa' => route('mi.disponibilidad.completa'),
                 'quitar' => fn ($rango) => route('mi.disponibilidad.quitar', $rango),
+                'horas' => route('mi.disponibilidad.horas'),
+                'semana' => route('mi.disponibilidad.semana'),
+                'formato' => route('mi.disponibilidad.formato'),
             ]
             : [
                 'ver' => route('docentes.disponibilidad', $docente),
                 'guardar' => route('docentes.disponibilidad.guardar', $docente),
                 'completa' => route('docentes.disponibilidad.completa', $docente),
                 'quitar' => fn ($rango) => route('docentes.disponibilidad.quitar', [$docente, $rango]),
+                'horas' => route('docentes.disponibilidad.horas', $docente),
+                'semana' => route('docentes.disponibilidad.semana', $docente),
+                'formato' => route('docentes.disponibilidad.formato', $docente),
             ];
     }
 }

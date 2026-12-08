@@ -4,10 +4,12 @@ Sistema para armar el horario de una escuela sin empalmes, quitándole a la admi
 
 1. **Periodos**: impar (1.º, 3.º y 5.º) y par (2.º, 4.º y 6.º). Al crear uno, sus grupos se arman solos a partir del anterior.
 2. **Plan de estudios**: cada grupo recibe solo las materias de su semestre; 5.º y 6.º además las de su área (Exactas, Biología, Administración o Sociales).
-3. **Generar horario**: un botón pone todas las materias de todos los grupos, con sus horas y aulas, sin empalmes. Una misma materia se reparte en horas distintas entre grupos para que un docente pueda dar varios.
+3. **Generar horario**: un botón pone todas las materias de todos los grupos, con sus horas y aulas, sin empalmes. Una misma materia se reparte en horas distintas entre grupos para que un docente pueda dar varios, y cada materia se pone, de preferencia, a una hora en la que algún docente de esa materia está disponible.
 4. **Asignar docentes** al final: por cada materia solo se puede elegir a quien la tiene en su perfil, está disponible, está libre a esa hora y le alcanzan sus horas frente a grupo. "Sugerir docentes" llena lo que falta.
-5. **El docente** captura sus datos, cuántas horas da frente a grupo (el resto es descarga) y su disponibilidad; imprime el formato, lo firma y la administración lo coteja.
+5. **El docente** captura sus datos personales en "Mis datos" y, en "Mi disponibilidad", hace 3 pasos: 1) su plaza y cuántas horas da frente a grupo (el resto es descarga), 2) toca en la semana los cuadros de las horas en que puede dar clase, 3) imprime el formato, lo firma y la administración lo coteja.
 6. **Materias en R**: el sistema detecta las reprobadas y no deja pasar de 3 en R.
+
+Para probar el proceso completo con disponibilidades reales (cada docente distinto), `php artisan db:seed --class=DocentesCapturaronSeeder` simula que los docentes ya hicieron sus 3 pasos, sin borrar nada más; luego se genera el horario y se asignan docentes. `migrate:fresh --seed` ya lo incluye.
 
 Todo se puede ajustar a mano, y el sistema rechaza cualquier cambio que se empalme explicando la causa.
 
@@ -44,7 +46,7 @@ Todos usan la contraseña `Escolar2026`.
 |---|---|---|
 | superusuario@escolar.test | Superusuario | Todo, más el alta de administradores |
 | administrador@escolar.test | Administrador | Catálogos, horario, calificaciones y boletas |
-| docente@escolar.test | Docente | Su horario y la captura de calificaciones (es D-001: da Humanidades en 3.º y 5.º) |
+| docente@escolar.test | Docente | Su horario, Mi disponibilidad (3 pasos; queda sin capturar para la demo), Mis datos y la captura de calificaciones (es D-001: da Humanidades en 3.º y 5.º) |
 | alumno@escolar.test | Alumno | Su horario y su boleta (1.º A) |
 | alumno.a01@escolar.test … alumno.f15@escolar.test (1.º), alumno.3a01@… y alumno.5a01@… (3.º y 5.º) | Alumno | 15 alumnos inventados por grupo, con calificaciones de ejemplo |
 | baja@escolar.test | Alumno dado de baja | No puede entrar |
@@ -65,6 +67,10 @@ app/
   Http/Middleware/    VerificarRol (quién entra a cada ruta), CuentaActiva, SinCache
   Models/             Tablas de la base de datos
   Horarios/           La lógica del horario
+    GeneradorHorario.php  Arma solo el horario de los grupos (materias, horas y aulas) sin empalmes
+    AsignadorDocentes.php Dice qué docentes pueden dar cada materia y sugiere uno
+    Espacios.php          Las horas clase del día, saltando los recesos
+    Aulas.php             Elige un aula libre para cada clase
     RevisorEmpalmes.php   Revisa si una clase se encima con algo y explica la causa
     Guardas.php           Impide bajas o cambios que dejarían clases sin sentido
     Semana.php            Arma la cuadrícula de la semana para las vistas
@@ -72,7 +78,7 @@ app/
   Calificaciones/     La boleta
     Boleta.php            Arma la boleta de un alumno: parciales, promedios y calificación final
     Letra.php             Escribe la calificación con letra (8.5 → OCHO PUNTO CINCO)
-config/escolar.php    Datos fijos (nombres de los días)
+config/escolar.php    Datos fijos (días, áreas de 5.º y 6.º, calificación aprobatoria, máximo de materias en R)
 database/
   migrations/         Estructura de las tablas
   seeders/            Datos de ejemplo

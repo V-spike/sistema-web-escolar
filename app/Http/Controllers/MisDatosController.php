@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Horarios\Hora;
-use App\Models\Clase;
 use App\Models\Docente;
-use App\Models\Jornada;
-use App\Models\Semestre;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Corrección del profe: el docente llena sus propios datos (personales, formación y cuántas
- * horas da frente a grupo y en qué ocupa la descarga). La administración ya no los captura.
+ * Corrección del profe: el docente llena sus propios datos personales y su formación.
+ * Sus horas (frente a grupo y descarga) van en "Mi disponibilidad", paso 1.
  */
 class MisDatosController extends Controller
 {
@@ -20,10 +16,7 @@ class MisDatosController extends Controller
     {
         $docente = $this->docente();
 
-        return view('docentes.mis-datos', [
-            'docente' => $docente,
-            'asignadas' => $this->horasAsignadas($docente),
-        ]);
+        return view('docentes.mis-datos', ['docente' => $docente]);
     }
 
     public function update(Request $request)
@@ -46,34 +39,12 @@ class MisDatosController extends Controller
             'especialidad' => ['nullable', 'string', 'max:150'],
             'maestria' => ['nullable', 'string', 'max:150'],
             'doctorado' => ['nullable', 'string', 'max:150'],
-            'horas_frente_grupo' => ['required', 'integer', 'min:0', 'max:' . $docente->horas_plaza],
-            'descarga' => [
-                Rule::requiredIf(fn () => (int) $request->input('horas_frente_grupo') < $docente->horas_plaza),
-                'nullable', 'string', 'max:255',
-            ],
         ], [
             'curp.size' => 'La CURP tiene 18 caracteres.',
             'rfc.between' => 'El RFC tiene 12 o 13 caracteres.',
-            'horas_frente_grupo.max' => "No puede pasar de tu plaza ({$docente->horas_plaza} h).",
-            'descarga.required' => 'Escribe en qué ocupas tus horas de descarga (oficina, administrativas, etc.).',
-        ], [
-            'horas_frente_grupo' => 'horas frente a grupo',
         ]);
 
-        // No puede bajar de las horas que ya tiene en el horario
-        $asignadas = $this->horasAsignadas($docente);
-        if ($datos['horas_frente_grupo'] < $asignadas) {
-            return back()->withInput()->withErrors([
-                'horas_frente_grupo' => "Ya tienes {$asignadas} h de clase en el horario. Pide a la administración que te quite clases antes de bajar tus horas.",
-            ]);
-        }
-
-        $cambiaronHoras = (int) $datos['horas_frente_grupo'] !== (int) $docente->horas_frente_grupo
-            || ($datos['descarga'] ?? null) !== $docente->descarga;
         $docente->update($datos);
-        if ($cambiaronHoras) {
-            $docente->quitarCotejo();   // sus horas salen en el formato firmado
-        }
 
         return redirect()->route('mis-datos')->with('estado', 'Tus datos quedaron guardados.');
     }
@@ -84,13 +55,5 @@ class MisDatosController extends Controller
         abort_unless($docente, 403, 'Tu cuenta no está ligada a un registro de docente. Pídeselo a la administración.');
 
         return $docente;
-    }
-
-    private function horasAsignadas(Docente $docente): float
-    {
-        $periodo = Semestre::activo();
-        $minutos = $periodo ? Clase::where('semestre_id', $periodo->id)->where('docente_id', $docente->id)->get()->sum->minutos : 0;
-
-        return round($minutos / max(1, Jornada::actual()->minutos_por_hora), 1);
     }
 }

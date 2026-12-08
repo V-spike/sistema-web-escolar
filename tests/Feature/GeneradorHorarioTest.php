@@ -129,4 +129,27 @@ class GeneradorHorarioTest extends TestCase
         $this->actingAs(User::where('rol', 'docente')->first())
             ->post('/panel/horarios/generar', ['grados' => [1]])->assertForbidden();
     }
+
+    public function test_pone_la_materia_cuando_su_docente_esta_disponible(): void
+    {
+        // Inglés de 1.º con un solo docente, que solo puede martes y jueves temprano
+        $ingles = Materia::where('clave', 'ING1')->first();
+        $unico = $ingles->docentes()->first();
+        $ingles->docentes()->sync([$unico->id]);
+        $unico->disponibilidades()->delete();
+        $unico->disponibilidades()->createMany([
+            ['dia' => 2, 'hora_inicio' => '15:00', 'hora_fin' => '17:30'],
+            ['dia' => 4, 'hora_inicio' => '15:00', 'hora_fin' => '17:30'],
+        ]);
+
+        $grupo = Grupo::where('grado', 1)->orderBy('letra')->first();
+        $this->generar([1]);
+
+        $clases = Clase::where('grupo_id', $grupo->id)->where('materia_id', $ingles->id)->get();
+        $this->assertSame($ingles->horas_semana, $clases->count());
+        foreach ($clases as $clase) {
+            $this->assertContains($clase->dia, [2, 4], 'Inglés quedó en un día en que su docente no puede');
+            $this->assertLessThanOrEqual(17 * 60 + 30, $clase->fin);
+        }
+    }
 }
